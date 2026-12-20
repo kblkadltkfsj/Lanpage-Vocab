@@ -1,0 +1,665 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>背单词 · 随身词本</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--bg:#f3f4f8;--paper:#fff;--ink:#171922;--soft:#676b7a;--line:#e5e7ef;--blue:#165edb;--tint:#eaf1ff;--bad:#c63844;--gold:#aa6500;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body.dark{color-scheme:dark;--bg:#101114;--paper:#1c1d22;--ink:#f4f5fa;--soft:#b0b3c1;--line:#34363e;--blue:#87b3ff;--tint:#253451;--bad:#ff959a;--gold:#ffc466}
+button,input,select{font:inherit;color:inherit;border-radius:12px;min-height:44px;padding:9px 15px;border:1px solid var(--line);background:var(--paper);max-width:100%}button{cursor:pointer;font-weight:600;touch-action:manipulation}button:hover{border-color:var(--blue)}button:disabled{opacity:.45;cursor:default}button:active{transform:scale(.98)}:focus-visible{outline:3px solid #86afff;outline-offset:2px}
+header,.row,nav,.split,.seg,.item{display:flex;align-items:center;gap:10px}header,.split,.item{justify-content:space-between}header{max-width:970px;margin:auto;padding:22px 20px}strong{font-size:20px;letter-spacing:.04em}svg{vertical-align:middle;flex:none}nav button,.plain,.seg button{background:none;border-color:transparent;color:var(--soft)}nav .on,.mark{color:var(--blue);background:var(--tint)}.marked{color:var(--gold);border-color:currentColor}main{max-width:780px;margin:14px auto;padding:0 18px 38px}small,.sub,footer{font-size:13px;color:var(--soft)}footer{text-align:center;margin:18px 0}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:18px}.seg{border-radius:14px;padding:4px;background:var(--line);gap:2px}.seg button{min-height:38px;padding:6px 15px;font-size:14px;flex:1;white-space:nowrap}.seg .on{color:var(--blue);background:var(--paper);box-shadow:0 2px 5px #17234910}
+.goal{margin:0 0 24px}.goal button{padding:0;min-height:32px}.goal b,.ok{color:var(--blue)}.track{height:7px;border-radius:8px;background:var(--line);margin-top:7px;overflow:hidden}.track div{height:100%;background:#3479ff;border-radius:8px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:24px;margin:16px 0;box-shadow:0 12px 36px #20294b08}.card{text-align:center}.word{font:600 clamp(36px,6vw,60px)/1.16 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere;letter-spacing:-.02em;margin:36px auto 14px}.long{font-size:clamp(27px,5vw,42px)}.sound{color:var(--blue);padding:6px 12px;min-height:40px;background:var(--tint);border:none}.actions{display:flex;gap:10px;margin-top:24px}.actions>*{flex:1;min-height:50px}.actions input{min-width:0;font-size:17px;background:var(--bg)}.actions .check{flex:0 0 100px}.primary{background:#1461ed;color:white;border-color:transparent}.primary:hover{background:#094ac2}.meaning{font-size:22px;font-weight:650;margin:20px 0 8px;overflow-wrap:anywhere}.bad{color:var(--bad)}.tools{flex-wrap:wrap}.tools button{padding:7px 12px}.item{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.item:last-child{border:none}.item div{flex:1;min-width:0}.item b{font-size:17px}.item button{padding:8px 11px;flex:none}.wide{width:100%}input[type=checkbox]{width:22px;accent-color:var(--blue)}input[type=number]{width:94px}.list{margin-top:14px}.notice{padding:10px;text-align:center;color:var(--bad)}dialog{border:1px solid var(--line);border-radius:22px;background:var(--paper);color:inherit;padding:24px;width:min(390px,94vw)}dialog::backdrop{background:#10132466}#toast{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);text-align:center;padding:10px 18px;border-radius:14px;background:#19223d;color:white;pointer-events:none;width:max-content;max-width:90vw;z-index:3}#list .item div{overflow-wrap:anywhere}input[type=search]{font-size:16px}button,select{white-space:nowrap}#count{font-size:12px}
+@media(max-width:620px){header{padding:12px 14px}nav{position:fixed;bottom:0;left:0;right:0;z-index:2;background:var(--paper);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));gap:2px}nav button{flex:1;padding:6px;font-size:14px}main{margin:0;padding:0 12px calc(82px + env(safe-area-inset-bottom))}.panel{padding:16px;border-radius:19px;margin:12px 0}.goal{margin-bottom:16px}.word{margin:28px auto 14px;font-size:42px}.long{font-size:29px}.seg button{padding:6px 10px;font-size:13px}.actions{margin-top:18px;gap:7px}.actions .check{flex-basis:78px}.tools button,.card .split button{padding:7px 9px}button,select{font-size:14px;padding:8px 10px}select{max-width:42%}.sub,small{font-size:12px}.item{gap:6px}.item button{padding:7px}.desk{display:none}input[type=number]{font-size:16px}.row{gap:6px}}
+
+body{font-variant-numeric:tabular-nums;min-height:100vh}
+header{max-width:1040px;padding:24px 26px}
+nav{gap:5px}nav button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:24px;padding:9px 18px;position:relative}
+nav .on{background:var(--paper);box-shadow:0 3px 12px #2436610b}
+nav svg{width:20px;height:20px}#count:empty{display:none}
+main{max-width:756px;margin:20px auto}
+.goal{margin-bottom:26px}.goal button{color:var(--ink);font-weight:600}.goal b{font-size:17px}
+.track{height:6px;margin-top:9px}.track div{background:linear-gradient(90deg,#1f6cff,#788dff)}
+.seg{padding:4px;border-radius:15px}.seg button{border-radius:12px;padding:7px 22px}
+.panel{border-color:transparent;border-radius:28px;box-shadow:0 5px 25px #14245306,0 1px 3px #14245306}
+.card{padding:24px 30px 18px;margin:18px 0}.word{font-weight:650;letter-spacing:-.04em;margin:37px auto 16px}
+.card [data-a=pin]{border:0;background:var(--bg);border-radius:22px;font-size:14px;min-height:40px}
+[data-a=pin] svg{margin-right:5px;vertical-align:-4px}
+.card .marked{background:#ffa91619;color:var(--gold)}
+.sound{border-radius:22px;padding:7px 16px;font-size:14px}
+.actions{margin-top:32px}.actions input{border:1px solid transparent;border-radius:16px;padding-inline:18px}.actions input:focus{outline:none;border-color:#5388ff;box-shadow:0 0 0 3px #528aff22}
+.primary{border-radius:16px;background:linear-gradient(115deg,#2472ff,#1556de);box-shadow:0 4px 10px #236afa1c}
+.tools button{font-weight:500;border-radius:22px}.tools .plain{color:var(--blue)}
+select{border:0;border-radius:15px;padding-inline:14px;min-height:46px;font-weight:500}
+header>button.plain{color:var(--blue);font-weight:500;padding-right:0}header>button svg{margin-right:6px;vertical-align:-5px}
+#toast{border-radius:24px}footer{margin-top:24px}
+@media(max-width:620px){
+header{padding:14px 18px 10px}main{margin:0;padding:0 15px calc(96px + env(safe-area-inset-bottom))}
+nav{border:0;gap:0;box-shadow:0 -1px 0 #80859820;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+nav button{flex-direction:column;font-size:11px;gap:3px;padding:4px 0}nav svg{width:23px;height:23px}nav .on{box-shadow:none;background:none}#count{position:absolute;top:0;left:58%;font-size:10px;background:#e34155;color:white;padding:0 5px;border-radius:20px}
+.seg button{padding:6px 11px}.goal{margin:5px 3px 22px}.goal b{font-size:15px}
+.panel{padding:16px;border-radius:23px}.card{margin:15px 0;padding:16px 16px 12px}.word{margin:38px auto 15px;font-size:44px}.word.long{font-size:30px}.card [data-a=pin]{font-size:12px;padding:6px 10px;min-height:38px}.actions{margin-top:27px}.actions input{padding-inline:12px}.sound{padding:7px 14px}.tools button{padding:7px 10px}.card .actions:last-child{margin-bottom:10px}select{padding-inline:9px}#toast{bottom:18%}
+}
+@media(max-width:355px){main{padding-inline:10px}.seg button{padding-inline:7px}.card{padding-inline:12px}.card [data-a=pin]{padding-inline:6px}.tools button{padding-inline:8px}}
+
+@media (prefers-reduced-motion:no-preference){
+ button,select{transition:transform .18s cubic-bezier(.2,.78,.24,1),background-color .18s,color .18s,box-shadow .2s}
+ button:active:not(:disabled){transform:scale(.955);transition-duration:75ms}
+ body{transition:background-color .28s,color .22s}
+ .panel,nav{transition:background-color .25s}
+ dialog[open]{animation:sheet .31s cubic-bezier(.19,.88,.25,1.09)}
+ dialog[open]::backdrop{animation:shade .2s ease-out}
+ #toast:not([hidden]){animation:notice .28s cubic-bezier(.19,.89,.25,1.12)}
+ @keyframes sheet{from{opacity:0;transform:translateY(20px) scale(.945)}to{opacity:1;transform:none}}
+ @keyframes shade{from{opacity:0}to{opacity:1}}
+ @keyframes notice{from{opacity:0;transform:translate(-50%,12px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+.seg{isolation:isolate;position:relative}
+.seg .on{box-shadow:none;background:transparent}
+.seg .on::before{content:"";position:absolute;inset:0;background:var(--paper);border-radius:12px;box-shadow:0 2px 5px #17234913;z-index:-1;transform:translateX(var(--dx,0px))}
+.seg .on{position:relative}
+.seg .on:active:not(:disabled){transform:none}
+@media(prefers-reduced-motion:no-preference){
+ .seg .glide::before{animation:glide .35s cubic-bezier(.22,.86,.26,1.08)}
+ @keyframes glide{0%{transform:translateX(var(--start)) scaleX(.94)}48%{transform:translateX(calc(var(--start) * .08)) scaleX(1.045)}100%{transform:none}}
+}
+body{--shine:#ffffffeb;--rim:#ffffffac;--glaze:linear-gradient(155deg,#ffffffbf,#ffffff52 65%,#e2edff80);--shadow:inset 0 1px 1px var(--shine),inset 0 -1px 2px #758bc224,0 3px 9px #314d8410,0 1px 2px #314d8412;--sheet:linear-gradient(135deg,#ffffffe0,#ffffff9c);--well:#91a6d42b;--ice:#ffffffad;--blue:#114fbd;--soft:#505c74;--gold:#885000;--bg:#eaf0fc;--ink:#101e38}
+body.dark{--shine:#ffffff42;--rim:#ffffff24;--glaze:linear-gradient(155deg,#819bc34a,#51607838 65%,#90aff52b);--shadow:inset 0 1px 1px var(--shine),inset 0 -1px 1px #90aff52b,0 4px 12px #0002;--sheet:linear-gradient(135deg,#222e49df,#121929cd);--well:#080e2466;--ice:#51699891;--blue:#a7caff;--soft:#c2cde2;--ink:#f4f7ff;--bg:#0b1020}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 10% 17%,#9dcaff9c,transparent 47%),radial-gradient(ellipse at 93% 58%,#c7bfff99,transparent 52%),radial-gradient(ellipse at 40% 100%,#b6ddff87,transparent 48%)}
+body.dark::before{background:radial-gradient(ellipse at 10% 15%,#1d428c99,transparent 48%),radial-gradient(ellipse at 96% 62%,#44348091,transparent 49%)}
+.panel,dialog,nav,.seg,header>button.plain,select,.card button,.card~.tools button{backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%)}
+.panel,dialog{background:var(--sheet);border:1px solid var(--rim);box-shadow:inset 0 1px 1px var(--shine),0 16px 44px #233f7810,0 2px 6px #1b32660a}
+nav,.seg{background:var(--well);border:1px solid var(--rim);border-radius:30px;padding:4px;box-shadow:inset 0 1px 3px #2639600e}
+nav{background:var(--glaze);box-shadow:var(--shadow)}
+nav .on,.seg .on::before{background:var(--ice);box-shadow:var(--shadow);border-radius:24px}
+.seg button{border-radius:24px}
+nav button:hover,.seg button:hover{border-color:transparent;color:var(--blue)}
+header>button.plain,select,.card [data-a=pin],.tools button,.actions button,.sound,#list>div>button,.item [data-a=pin]{border-radius:28px;border:1px solid var(--rim);background:var(--glaze);box-shadow:var(--shadow);color:var(--ink)}
+header>button.plain{padding-inline:16px;color:var(--blue)}
+.card .sound,nav .on,.tools .plain{color:var(--blue)}
+.card .sound{background:linear-gradient(160deg,#94c8ff38,#5384ff20)}
+.card [data-a=pin].marked,.item [data-a=pin].marked{color:var(--gold);background:linear-gradient(140deg,#ffc43a35,#ffa02819)}
+.actions button.primary,#list>div>button.primary{color:white;border-color:#ffffff54;background:linear-gradient(176deg,#3f84fa 0%,#1a63e8 39%,#124ec9 74%,#2560da);box-shadow:inset 0 1px 2px #ffffffb3,inset 0 -2px 4px #9bbdff66,0 5px 14px #1f5bcd40}
+.actions input,input[type=search]{background:var(--well);box-shadow:inset 0 2px 4px #2639600d,0 1px 1px var(--shine);border-color:transparent;border-radius:26px}
+input::placeholder{color:var(--soft)}option{color:var(--ink);background:var(--paper)}
+.track{background:var(--well);box-shadow:0 1px 1px var(--rim)}
+@media(hover:hover){.card button:hover,.tools button:hover,header>button.plain:hover,select:hover,.actions button:hover{box-shadow:inset 0 1px 2px var(--shine),0 4px 14px #3267ce2e;border-color:#87b3ff99}}
+@media(max-width:820px){nav button{padding-inline:10px}header{padding-inline:14px}header>button.plain{padding-inline:10px}}
+@media(min-width:621px) and (max-width:745px){nav button{font-size:14px;padding-inline:8px}nav svg{display:none}}
+@media(max-width:620px){nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:5px;border-radius:34px;background:var(--sheet);box-shadow:inset 0 1px 1px var(--shine),0 6px 24px #20376726}nav button{padding:5px 0;border-radius:26px}main{padding-bottom:calc(105px + env(safe-area-inset-bottom))}.seg button{padding-inline:10px}.card [data-a=pin]{padding-inline:9px}}
+@media(max-width:355px){.seg button{padding-inline:6px}select{padding-inline:6px}.tools button{padding-inline:6px}.card [data-a=pin]{padding-inline:5px}}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){nav,dialog,.panel{background:var(--paper)}}
+@media(prefers-reduced-transparency:reduce){nav,dialog,.panel,select,header>button.plain,.card button,.card~.tools button,.seg{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:var(--paper)}}
+
+#wordRows{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:var(--paper)}
+.wordChunk{content-visibility:auto;contain-intrinsic-size:auto 1780px}
+.wordChunk:not(:last-child){border-bottom:1px solid var(--line)}
+
+.styles button{padding-inline:18px}
+.card .mix{font-size:14px;min-height:40px;padding:6px 14px;border-radius:24px;background:var(--glaze);color:var(--blue);border:1px solid var(--rim);box-shadow:var(--shadow)}
+.mix svg{margin-right:6px;vertical-align:-4px}
+@media(max-width:620px){.styles button{padding-inline:12px}.card .mix{min-height:38px;padding:6px 12px;font-size:13px}}
+@media(max-width:375px){.styles button{padding-inline:9px}.split:has(.styles){gap:4px;flex-wrap:wrap}}
+@media(max-width:335px){.styles button{padding-inline:6px}.seg:not(.styles) button{padding-inline:5px}}
+
+.taskLink{display:flex;align-items:center;justify-content:space-between;background:var(--glaze);border:1px solid var(--rim);box-shadow:var(--shadow);color:var(--ink);padding:10px 16px;border-radius:18px;margin:0 0 16px}
+.goal:has(+.taskLink){margin-bottom:14px}.taskLink span{font-size:13px;color:var(--blue)}
+.pickPanel{padding:14px}.pickPanel p{margin:10px 0}.range{justify-content:space-between}
+.range input[type=number]{width:24%;min-width:0;padding:6px 8px;text-align:center}
+.pickBar{position:sticky;top:6px;z-index:1;background:var(--paper);border:1px solid var(--line);padding:6px;border-radius:19px;margin-bottom:12px;box-shadow:var(--shadow)}
+.pickBar button,.pickPanel button{font-size:14px;padding:7px 10px}
+.choice{cursor:pointer}.choice input{flex-shrink:0}.choice:has(:checked) b{color:var(--blue)}
+@media(max-width:390px){.pickPanel .split,.pickBar,.range{gap:3px}.pickPanel button,.pickBar button{padding-inline:6px;font-size:13px}.pickPanel{padding:10px}.taskLink{margin-bottom:12px}}
+</style>
+<header><div class="row"><svg width="39" height="39" viewBox="0 0 40 40"><defs><linearGradient id="logo" x2="0" y2="1"><stop stop-color="#599aff"/><stop offset="1" stop-color="#1355ed"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#logo)"/><path d="M8 12q6 0 11 4v15q-5-4-11-4M32 12q-6 0-11 4v15q5-4 11-4" fill="#ffffff"/><path d="M18 9l2-5 2 5 4 1-4 1-2 4-2-4-4-1z" fill="#adcaff"/></svg><strong>背单词</strong></div><nav id="nav"></nav><button class="plain" data-a="settings">设置与备份</button></header>
+<div id="warn" hidden class="notice">浏览器未能保存进度，请在关闭前导出备份。</div><main id="app"></main><div hidden id="toast" role="status"></div>
+<dialog id="dialog"><form id="locator"><h2>按自测表定位</h2><p class="sub">按正文页码计算，每页 68 题</p><label class="item">页码（1–12）<input type="number" id="page" required min="1" max="12"></label><label class="item">题号（1–816）<input type="number" id="num" required min="1" max="816"></label><div class="actions"><button type="button" data-a="close">取消</button><button class="primary">跳转</button></div></form></dialog>
+<input type="file" hidden id="file" accept=".json,application/json">
+<dialog id="target"><h2>每日目标</h2><p class="sub">快滑大幅调整，慢滑微调，轻触可停下。</p>
+<div class="picker"><div id="wheel" role="spinbutton" tabindex="0" aria-label="每日题数" aria-valuemin="1" aria-valuemax="500"></div></div>
+<div class="split" id="presets"></div>
+<div class="actions"><button id="dismiss">取消</button><button id="setTarget" class="primary">保存</button></div></dialog>
+<dialog id="importer"><div class="split"><h2>导入单词</h2><button id="exitImport">关闭</button></div>
+<p class="sub">每行一组，英文在前，中文在后。用制表符、空格或逗号分隔，多种释义用 / 分开。</p>
+<div class="split" style="margin:12px 0"><button id="getTemplate">保存模板</button><button id="chooseTxt" class="primary">选择 TXT</button></div>
+<input hidden id="txt" type="file" accept=".txt,text/plain">
+<textarea id="paste" class="wide" rows="5" placeholder="starlight　星光&#10;look forward to　期待/盼望" aria-label="粘贴或编辑英文和中文"></textarea>
+<p id="report" role="status"></p><div id="preview" class="sub"></div>
+<button id="commit" class="wide primary" disabled>确认添加</button></dialog>
+<style>
+dialog{max-height:90dvh;overscroll-behavior:contain}dialog::backdrop{backdrop-filter:blur(6px)}
+#target,#importer{background-color:var(--paper);padding:20px}
+#target .actions{margin-top:16px}#presets button{padding:5px 12px;min-height:38px}
+.picker{position:relative;margin:14px 0}.picker:before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:14px;background:var(--tint);pointer-events:none}
+#wheel{position:relative;overflow-y:auto;height:220px;padding-block:88px;scroll-snap-type:none;touch-action:none;user-select:none;overscroll-behavior:contain;scrollbar-width:none;text-align:center;mask-image:linear-gradient(transparent,#000 36%,#000 64%,transparent)}
+#wheel::-webkit-scrollbar{display:none}#wheel div{height:44px;line-height:44px;font-size:20px;scroll-snap-align:center;color:var(--soft)}#wheel div.chosen{color:var(--blue);font-size:28px;font-weight:700}
+#paste{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:16px/1.5 inherit;font-size:16px;resize:vertical;white-space:pre;overflow:auto}
+#report{margin:10px 0;font-size:14px;font-weight:600}#preview{overflow-wrap:anywhere;max-height:19dvh;overflow:auto;margin-bottom:12px}#preview p{padding:5px;border-bottom:1px solid var(--line)}
+</style>
+
+<script>
+const deck=[{"w":"reunite","m":"重聚","id":"#1"},{"w":"practical","m":"实用的","id":"#2"},{"w":"paint","m":"画/颜料","id":"#3"},{"w":"deserve","m":"值得/应受","id":"#4"},{"w":"the key to","m":"……的关键","id":"#5"},{"w":"put up with","m":"忍受","id":"#6"},{"w":"envelope","m":"信封/包裹","id":"#7"},{"w":"consult","m":"咨询","id":"#8"},{"w":"scream","m":"尖叫","id":"#9"},{"w":"fabric","m":"纤维/织物","id":"#10"},{"w":"chalk","m":"粉笔","id":"#11"},{"w":"carpet","m":"地毯/覆盖","id":"#12"},{"w":"trial","m":"试验/审判","id":"#13"},{"w":"priority","m":"优先","id":"#14"},{"w":"assess","m":"评估","id":"#15"},{"w":"upgrade","m":"升级","id":"#16"},{"w":"persevere","m":"坚持不懈","id":"#17"},{"w":"break down","m":"降解","id":"#18"},{"w":"dismissive","m":"不屑一顾/轻视的","id":"#19"},{"w":"property","m":"特性/财产","id":"#20"},{"w":"polish","m":"抛光","id":"#21"},{"w":"assignment","m":"任务/作业","id":"#22"},{"w":"count","m":"重要","id":"#23"},{"w":"ingredient","m":"材料","id":"#24"},{"w":"scream","m":"尖叫","id":"#25"},{"w":"pesticide","m":"杀虫剂","id":"#26"},{"w":"strain","m":"品种/压力","id":"#27"},{"w":"cherish","m":"珍惜","id":"#28"},{"w":"owe sth. to sb.","m":"把……归功于某人","id":"#29"},{"w":"storage","m":"储存","id":"#30"},{"w":"loosely","m":"松散地","id":"#31"},{"w":"memoir","m":"回忆录","id":"#32"},{"w":"swing","m":"摇摆/秋千","id":"#33"},{"w":"strain","m":"品种","id":"#34"},{"w":"define","m":"下定义","id":"#35"},{"w":"highlight","m":"突出","id":"#36"},{"w":"reveal","m":"揭示","id":"#37"},{"w":"suppose","m":"假设","id":"#38"},{"w":"regulate","m":"规范","id":"#39"},{"w":"formation","m":"形成","id":"#40"},{"w":"memorizing","m":"记忆","id":"#41"},{"w":"frame","m":"框架","id":"#42"},{"w":"association","m":"协会","id":"#43"},{"w":"foster","m":"培养","id":"#44"},{"w":"generate","m":"产生","id":"#45"},{"w":"decline","m":"下降","id":"#46"},{"w":"allocate","m":"分配","id":"#47"},{"w":"prohibition","m":"禁止","id":"#48"},{"w":"entertainment","m":"娱乐","id":"#49"},{"w":"anticipate","m":"预料","id":"#50"},{"w":"be+adj+to do","m":"句型","id":"#51"},{"w":"attain","m":"获得","id":"#52"},{"w":"wore on","m":"（时间）流逝/慢慢过去","id":"#53"},{"w":"shade","m":"阴影","id":"#54"},{"w":"restore","m":"恢复","id":"#55"},{"w":"bother","m":"打扰","id":"#56"},{"w":"engaged","m":"投入的","id":"#57"},{"w":"take sb's breath away","m":"令人惊叹","id":"#58"},{"w":"collapse","m":"倒塌","id":"#59"},{"w":"occupy","m":"占据","id":"#60"},{"w":"bargain","m":"讨价还价","id":"#61"},{"w":"incident","m":"事件","id":"#62"},{"w":"stress","m":"强调","id":"#63"},{"w":"inform","m":"通知","id":"#64"},{"w":"happened to","m":"碰巧","id":"#65"},{"w":"promote","m":"提升/促进","id":"#66"},{"w":"impact","m":"影响/冲击","id":"#67"},{"w":"standardized","m":"标准化的","id":"#68"},{"w":"assume","m":"认为/假设","id":"#69"},{"w":"case","m":"情况/案例","id":"#70"},{"w":"accidentally","m":"偶然地/意外地","id":"#71"},{"w":"manner","m":"行为","id":"#72"},{"w":"comparison","m":"对比","id":"#73"},{"w":"tablet","m":"平板","id":"#74"},{"w":"direct","m":"直接的/指导","id":"#75"},{"w":"involve","m":"参与","id":"#76"},{"w":"pull over","m":"停下","id":"#77"},{"w":"candidate","m":"候选人","id":"#78"},{"w":"specialist","m":"专家","id":"#79"},{"w":"persuade","m":"劝说","id":"#80"},{"w":"scratch","m":"抓/擦","id":"#81"},{"w":"appropriate","m":"合适的","id":"#82"},{"w":"directly","m":"直接地","id":"#83"},{"w":"row","m":"一排","id":"#84"},{"w":"browse","m":"浏览","id":"#85"},{"w":"intervene","m":"干预","id":"#86"},{"w":"suggest","m":"表明","id":"#87"},{"w":"belief","m":"信念","id":"#88"},{"w":"lost property","m":"失物招领","id":"#89"},{"w":"innovation","m":"创新","id":"#90"},{"w":"extend","m":"延伸","id":"#91"},{"w":"illustrator","m":"插画师","id":"#92"},{"w":"delicate","m":"易碎的","id":"#93"},{"w":"essential","m":"至关重要的","id":"#94"},{"w":"switch","m":"转变","id":"#95"},{"w":"advanced","m":"高级","id":"#96"},{"w":"prospect","m":"前景","id":"#97"},{"w":"tailor","m":"定制","id":"#98"},{"w":"cease","m":"停止","id":"#99"},{"w":"appears","m":"似乎/出现","id":"#100"},{"w":"pearl","m":"珍珠","id":"#101"},{"w":"search for","m":"搜索","id":"#102"},{"w":"little","m":"几乎没有","id":"#103"},{"w":"please","m":"高兴","id":"#104"},{"w":"scooping","m":"勺子挖的","id":"#105"},{"w":"swear","m":"发誓","id":"#106"},{"w":"ordinary","m":"普通的","id":"#107"},{"w":"seize","m":"抓住","id":"#108"},{"w":"matter","m":"重要","id":"#109"},{"w":"dull","m":"无华的","id":"#110"},{"w":"altitude","m":"海拔","id":"#111"},{"w":"available","m":"有空的/可获得的","id":"#112"},{"w":"negotiate","m":"协商","id":"#113"},{"w":"role model","m":"榜样","id":"#114"},{"w":"charge","m":"收费/指控/充电","id":"#115"},{"w":"acknowledge","m":"了解/承认","id":"#116"},{"w":"astronomer","m":"天文学家","id":"#117"},{"w":"motion","m":"移动","id":"#118"},{"w":"produce","m":"生产","id":"#119"},{"w":"accurate","m":"精准的","id":"#120"},{"w":"leftover","m":"剩余的","id":"#121"},{"w":"out of shape","m":"健康状况不好","id":"#122"},{"w":"block","m":"封堵","id":"#123"},{"w":"trace","m":"追溯","id":"#124"},{"w":"ideal","m":"理想的","id":"#125"},{"w":"deliberately","m":"故意地","id":"#126"},{"w":"moreover","m":"其次","id":"#127"},{"w":"renew","m":"更新","id":"#128"},{"w":"frost","m":"霜","id":"#129"},{"w":"frontier","m":"边疆/国界","id":"#130"},{"w":"awed","m":"敬畏","id":"#131"},{"w":"compete against","m":"与……竞争/对抗","id":"#132"},{"w":"while","m":"虽然","id":"#133"},{"w":"effect","m":"效果/影响","id":"#134"},{"w":"anticipate","m":"期待/预料","id":"#135"},{"w":"generate","m":"引起/产生","id":"#136"},{"w":"interest","m":"利益","id":"#137"},{"w":"practical","m":"切实可行的","id":"#138"},{"w":"adjust","m":"调整","id":"#139"},{"w":"practical","m":"实用的","id":"#140"},{"w":"free","m":"免于","id":"#141"},{"w":"overstate","m":"夸大","id":"#142"},{"w":"strengthen","m":"加强","id":"#143"},{"w":"specific","m":"明确的","id":"#144"},{"w":"alternative","m":"可替代的","id":"#145"},{"w":"look down on","m":"蔑视","id":"#146"},{"w":"trigger","m":"引起","id":"#147"},{"w":"iron","m":"铁/熨斗/熨","id":"#148"},{"w":"certificate","m":"证书","id":"#149"},{"w":"take over","m":"接管","id":"#150"},{"w":"victim","m":"受害者","id":"#151"},{"w":"reminder","m":"提醒物","id":"#152"},{"w":"consult","m":"咨询","id":"#153"},{"w":"immersive","m":"沉浸式的","id":"#154"},{"w":"honor","m":"纪念","id":"#155"},{"w":"confirm","m":"确认","id":"#156"},{"w":"contact","m":"联系","id":"#157"},{"w":"heal","m":"治愈","id":"#158"},{"w":"celebrity","m":"名人","id":"#159"},{"w":"autonomy","m":"自主/自治","id":"#160"},{"w":"in vain","m":"白费力气","id":"#161"},{"w":"before long","m":"不久之后","id":"#162"},{"w":"specialist","m":"专家","id":"#163"},{"w":"the other day","m":"前几天","id":"#164"},{"w":"overlook","m":"忽视","id":"#165"},{"w":"inhabitant","m":"居民","id":"#166"},{"w":"initiative","m":"主动性","id":"#167"},{"w":"give away","m":"分发","id":"#168"},{"w":"behind the scene","m":"幕后","id":"#169"},{"w":"take over","m":"接管","id":"#170"},{"w":"wrap","m":"包裹","id":"#171"},{"w":"roughly","m":"大约","id":"#172"},{"w":"solution","m":"解决","id":"#173"},{"w":"dirt","m":"土","id":"#174"},{"w":"ideal","m":"完美的","id":"#175"},{"w":"prospect","m":"前景","id":"#176"},{"w":"instant","m":"立刻","id":"#177"},{"w":"sort","m":"种类/分类（v.）","id":"#178"},{"w":"adopt","m":"采纳/收养","id":"#179"},{"w":"shut","m":"关","id":"#180"},{"w":"guarantee","m":"保证","id":"#181"},{"w":"advocate","m":"宣称/拥护","id":"#182"},{"w":"operator","m":"操作员","id":"#183"},{"w":"invention","m":"发明","id":"#184"},{"w":"in vain","m":"徒劳","id":"#185"},{"w":"consciousness","m":"意识","id":"#186"},{"w":"thus","m":"因此","id":"#187"},{"w":"unconcerned","m":"不关心的","id":"#188"},{"w":"cast","m":"投掷","id":"#189"},{"w":"or so","m":"大约","id":"#190"},{"w":"bound to","m":"一定会","id":"#191"},{"w":"stand out","m":"突出","id":"#192"},{"w":"relevant","m":"相关的","id":"#193"},{"w":"intense","m":"强烈的","id":"#194"},{"w":"by chance","m":"偶然","id":"#195"},{"w":"thread","m":"线","id":"#196"},{"w":"tight","m":"紧致的","id":"#197"},{"w":"swing","m":"摇摆/秋千","id":"#198"},{"w":"aggressive","m":"好斗的","id":"#199"},{"w":"client","m":"客户","id":"#200"},{"w":"persuade","m":"劝说","id":"#201"},{"w":"address","m":"解决/演讲","id":"#202"},{"w":"break up","m":"打破","id":"#203"},{"w":"stand","m":"忍受住","id":"#204"},{"w":"measure","m":"测量","id":"#205"},{"w":"improper","m":"不适当的","id":"#206"},{"w":"demonstrate","m":"表明","id":"#207"},{"w":"contract","m":"合同","id":"#208"},{"w":"yell","m":"大喊","id":"#209"},{"w":"mask","m":"遮盖/面具","id":"#210"},{"w":"approximately","m":"大约","id":"#211"},{"w":"provide sth. for sb.","m":"句型","id":"#212"},{"w":"fair","m":"展览","id":"#213"},{"w":"controversial","m":"有争议的","id":"#214"},{"w":"note","m":"便条","id":"#215"},{"w":"be composed of","m":"由……组成","id":"#216"},{"w":"conflict","m":"矛盾/冲突","id":"#217"},{"w":"border","m":"国界","id":"#218"},{"w":"take into account","m":"考虑","id":"#219"},{"w":"criterion","m":"标准","id":"#220"},{"w":"candidate","m":"候选人","id":"#221"},{"w":"potential","m":"潜在的/潜力","id":"#222"},{"w":"extends","m":"延伸","id":"#223"},{"w":"novel","m":"新颖的","id":"#224"},{"w":"by means of","m":"通过……方式","id":"#225"},{"w":"forecast","m":"预测","id":"#226"},{"w":"remodel","m":"重塑","id":"#227"},{"w":"dose","m":"剂量","id":"#228"},{"w":"unconscious","m":"无意识","id":"#229"},{"w":"constant","m":"不断的","id":"#230"},{"w":"laboratory","m":"实验室","id":"#231"},{"w":"order","m":"秩序","id":"#232"},{"w":"freeze","m":"冷冻","id":"#233"},{"w":"pile","m":"堆","id":"#234"},{"w":"leisure","m":"空闲","id":"#235"},{"w":"look up to","m":"仰视","id":"#236"},{"w":"outstanding","m":"优秀的","id":"#237"},{"w":"research","m":"研究","id":"#238"},{"w":"ministry","m":"部门","id":"#239"},{"w":"overstatement","m":"夸大","id":"#240"},{"w":"tough","m":"艰难","id":"#241"},{"w":"figure","m":"数字","id":"#242"},{"w":"leave","m":"让（生）","id":"#243"},{"w":"straw","m":"吸管","id":"#244"},{"w":"return","m":"返回","id":"#245"},{"w":"nurture","m":"培养","id":"#246"},{"w":"give back","m":"回馈","id":"#247"},{"w":"dull","m":"无趣的","id":"#248"},{"w":"concern","m":"担忧","id":"#249"},{"w":"moderation","m":"适度","id":"#250"},{"w":"carpenter","m":"木匠","id":"#251"},{"w":"substantial","m":"大量的","id":"#252"},{"w":"suspicion","m":"怀疑","id":"#253"},{"w":"inquire","m":"询问","id":"#254"},{"w":"tolerant","m":"忍耐的","id":"#255"},{"w":"sink","m":"沉下","id":"#256"},{"w":"storage","m":"储存","id":"#257"},{"w":"luggage","m":"行李","id":"#258"},{"w":"fiercely","m":"凶猛地","id":"#259"},{"w":"route","m":"路线","id":"#260"},{"w":"ambiguous","m":"模糊的","id":"#261"},{"w":"switch","m":"转变","id":"#262"},{"w":"happen to","m":"碰巧","id":"#263"},{"w":"route","m":"路线","id":"#264"},{"w":"yet","m":"然而","id":"#265"},{"w":"expense","m":"费用","id":"#266"},{"w":"election","m":"选举","id":"#267"},{"w":"evident","m":"明显的","id":"#268"},{"w":"convey","m":"传递","id":"#269"},{"w":"elementary school","m":"小学","id":"#270"},{"w":"restriction","m":"限制","id":"#271"},{"w":"evaluation","m":"评估","id":"#272"},{"w":"occasion","m":"时机","id":"#273"},{"w":"take the place of","m":"代替","id":"#274"},{"w":"alleviate","m":"减轻","id":"#275"},{"w":"diligence","m":"勤奋","id":"#276"},{"w":"expectation","m":"期望","id":"#277"},{"w":"cottage","m":"小木屋","id":"#278"},{"w":"cover","m":"封面","id":"#279"},{"w":"pessimistic","m":"悲观的","id":"#280"},{"w":"assess","m":"评估","id":"#281"},{"w":"initial","m":"最初的","id":"#282"},{"w":"mode","m":"模式","id":"#283"},{"w":"welfare","m":"福利；幸福；救济","id":"#284"},{"w":"bonus","m":"津贴","id":"#285"},{"w":"acknowledge","m":"承认/感谢","id":"#286"},{"w":"in the way","m":"挡道","id":"#287"},{"w":"boundary","m":"边界","id":"#288"},{"w":"kind gesture","m":"善意的举动","id":"#289"},{"w":"domestic","m":"内部的/国内的","id":"#290"},{"w":"hardly","m":"几乎不","id":"#291"},{"w":"regulate","m":"规定","id":"#292"},{"w":"sustainability","m":"可持续","id":"#293"},{"w":"journalist","m":"记者","id":"#294"},{"w":"far more than","m":"远不止/远远超过","id":"#295"},{"w":"carpenter","m":"木匠","id":"#296"},{"w":"provide sb. with sth.","m":"句型","id":"#297"},{"w":"intentionally","m":"故意地","id":"#298"},{"w":"microscope","m":"显微镜","id":"#299"},{"w":"embrace","m":"拥抱","id":"#300"},{"w":"rule out","m":"排除","id":"#301"},{"w":"thrilled","m":"激动的","id":"#302"},{"w":"pauses","m":"停顿","id":"#303"},{"w":"flames","m":"火焰","id":"#304"},{"w":"bear","m":"携带/出生","id":"#305"},{"w":"grab","m":"抓取","id":"#306"},{"w":"take place","m":"发生","id":"#307"},{"w":"assess","m":"评估","id":"#308"},{"w":"penny","m":"便士","id":"#309"},{"w":"mutter","m":"默念/嘟囔","id":"#310"},{"w":"pity","m":"遗憾","id":"#311"},{"w":"situate","m":"定位","id":"#312"},{"w":"sorrow","m":"悲伤","id":"#313"},{"w":"foundation","m":"基础/基金会","id":"#314"},{"w":"companion","m":"同伴/伴侣","id":"#315"},{"w":"scissor","m":"剪刀","id":"#316"},{"w":"theme","m":"主题","id":"#317"},{"w":"unconsciously","m":"无意识地","id":"#318"},{"w":"inform","m":"通知/告知","id":"#319"},{"w":"come across","m":"遇见","id":"#320"},{"w":"compromise","m":"妥协","id":"#321"},{"w":"refreshing","m":"令人振奋的","id":"#322"},{"w":"emphasize","m":"强调","id":"#323"},{"w":"property","m":"特性/财产","id":"#324"},{"w":"in need of","m":"需要","id":"#325"},{"w":"exclusive","m":"独有的","id":"#326"},{"w":"thrill","m":"激动","id":"#327"},{"w":"constructive","m":"建设性的","id":"#328"},{"w":"routine","m":"常规","id":"#329"},{"w":"occur","m":"发生","id":"#330"},{"w":"draw a conclusion","m":"结论","id":"#331"},{"w":"inject","m":"注射","id":"#332"},{"w":"temporary","m":"暂时","id":"#333"},{"w":"astonish","m":"惊讶","id":"#334"},{"w":"liver","m":"肝","id":"#335"},{"w":"conventional","m":"传统的","id":"#336"},{"w":"appealing","m":"吸引","id":"#337"},{"w":"adolescence","m":"青春期","id":"#338"},{"w":"genuine","m":"真诚的","id":"#339"},{"w":"biography","m":"传记","id":"#340"},{"w":"mindset","m":"心态","id":"#341"},{"w":"chase","m":"追逐","id":"#342"},{"w":"appear","m":"出现/似乎","id":"#343"},{"w":"direction","m":"方向","id":"#344"},{"w":"undervalue","m":"低估","id":"#345"},{"w":"certified","m":"合格","id":"#346"},{"w":"on purpose","m":"故意","id":"#347"},{"w":"cautious","m":"谨慎的","id":"#348"},{"w":"bank","m":"银行/岸","id":"#349"},{"w":"balcony","m":"阳台","id":"#350"},{"w":"dismissive","m":"不屑一顾","id":"#351"},{"w":"shades","m":"阴影","id":"#352"},{"w":"panic","m":"惊慌","id":"#353"},{"w":"nevertheless","m":"然而","id":"#354"},{"w":"conference","m":"会议","id":"#355"},{"w":"multiply","m":"繁殖/相乘","id":"#356"},{"w":"fascinated","m":"着迷的","id":"#357"},{"w":"technique","m":"技巧","id":"#358"},{"w":"bottom line","m":"底线","id":"#359"},{"w":"competence","m":"能力","id":"#360"},{"w":"turn down","m":"拒绝","id":"#361"},{"w":"chaotic","m":"混乱的","id":"#362"},{"w":"outperformed","m":"表现突出","id":"#363"},{"w":"perseverance","m":"毅力","id":"#364"},{"w":"convention","m":"传统","id":"#365"},{"w":"the rest","m":"剩下的","id":"#366"},{"w":"meet","m":"满足（需求）","id":"#367"},{"w":"not…but","m":"不是……而是","id":"#368"},{"w":"perceive","m":"察觉","id":"#369"},{"w":"tiny","m":"小的","id":"#370"},{"w":"diet","m":"节食","id":"#371"},{"w":"sorrowful","m":"悲伤的","id":"#372"},{"w":"fragile","m":"脆弱的","id":"#373"},{"w":"appear","m":"出现","id":"#374"},{"w":"cultivate","m":"培养","id":"#375"},{"w":"strengths","m":"强项","id":"#376"},{"w":"dismiss","m":"解散","id":"#377"},{"w":"reservation = booking","m":"预订/预约","id":"#378"},{"w":"swallow","m":"吞下","id":"#379"},{"w":"tension","m":"压力","id":"#380"},{"w":"drawer","m":"抽屉","id":"#381"},{"w":"waste","m":"垃圾","id":"#382"},{"w":"suitcase","m":"行李箱","id":"#383"},{"w":"barely","m":"几乎不","id":"#384"},{"w":"territory","m":"领土","id":"#385"},{"w":"additionally","m":"其次","id":"#386"},{"w":"dedicate","m":"致力","id":"#387"},{"w":"exact","m":"确切的","id":"#388"},{"w":"once and for all","m":"一劳永逸地/彻底地","id":"#389"},{"w":"priceless","m":"无价的","id":"#390"},{"w":"turn up","m":"出现","id":"#391"},{"w":"yield","m":"产量/屈服","id":"#392"},{"w":"forbid","m":"禁止","id":"#393"},{"w":"substantial","m":"大量的","id":"#394"},{"w":"ward","m":"病房","id":"#395"},{"w":"twist","m":"扭曲","id":"#396"},{"w":"rob","m":"抢劫","id":"#397"},{"w":"occasionally","m":"偶然地","id":"#398"},{"w":"face","m":"面临","id":"#399"},{"w":"fibre","m":"纤维","id":"#400"},{"w":"productivity","m":"生产率/生产力","id":"#401"},{"w":"crowd","m":"拥挤/人群","id":"#402"},{"w":"artificial","m":"人造的","id":"#403"},{"w":"initiative","m":"倡议","id":"#404"},{"w":"ample","m":"充足的","id":"#405"},{"w":"noble","m":"高尚的","id":"#406"},{"w":"bonuses","m":"红利","id":"#407"},{"w":"the…of all","m":"最……的","id":"#408"},{"w":"loyal","m":"忠诚的","id":"#409"},{"w":"proficiency","m":"熟练","id":"#410"},{"w":"genuine","m":"真诚的","id":"#411"},{"w":"slight","m":"轻微的","id":"#412"},{"w":"adjust","m":"调整","id":"#413"},{"w":"well-paid","m":"工资高的","id":"#414"},{"w":"inform","m":"告知","id":"#415"},{"w":"urine","m":"尿","id":"#416"},{"w":"shoot","m":"拍摄","id":"#417"},{"w":"be associated with","m":"与……联系","id":"#418"},{"w":"paramedic","m":"急救医生","id":"#419"},{"w":"simply","m":"仅仅","id":"#420"},{"w":"exaggeration","m":"夸大","id":"#421"},{"w":"incident","m":"事件","id":"#422"},{"w":"astonish","m":"使十分惊讶","id":"#423"},{"w":"accuse","m":"控告","id":"#424"},{"w":"nervous","m":"紧张的","id":"#425"},{"w":"desperate","m":"绝望的","id":"#426"},{"w":"take in","m":"吸收/摄入","id":"#427"},{"w":"outcome","m":"结果","id":"#428"},{"w":"incredible","m":"难以置信的","id":"#429"},{"w":"spectacular","m":"壮观的","id":"#430"},{"w":"operate","m":"操作/手术","id":"#431"},{"w":"tie","m":"绑","id":"#432"},{"w":"split","m":"分离","id":"#433"},{"w":"withdraw","m":"收回/撤离","id":"#434"},{"w":"transformative","m":"变革性的","id":"#435"},{"w":"primarily","m":"主要地","id":"#436"},{"w":"obstacle","m":"障碍(物)","id":"#437"},{"w":"disturbing","m":"令人烦恼的","id":"#438"},{"w":"simplify","m":"简化","id":"#439"},{"w":"label","m":"标签","id":"#440"},{"w":"drag away","m":"拖走","id":"#441"},{"w":"mean","m":"刻薄的","id":"#442"},{"w":"injustice","m":"不公平","id":"#443"},{"w":"carry out","m":"执行","id":"#444"},{"w":"request","m":"要求","id":"#445"},{"w":"urge","m":"催促","id":"#446"},{"w":"sole","m":"单独的","id":"#447"},{"w":"turn out","m":"结果是","id":"#448"},{"w":"recently = lately","m":"最近（近来）","id":"#449"},{"w":"casually","m":"随便地","id":"#450"},{"w":"dedicate","m":"奉献","id":"#451"},{"w":"suggest","m":"建议/表明","id":"#452"},{"w":"reveal","m":"揭示","id":"#453"},{"w":"appliance","m":"电器","id":"#454"},{"w":"draw","m":"吸引","id":"#455"},{"w":"category","m":"种类","id":"#456"},{"w":"extension","m":"扩大","id":"#457"},{"w":"marine","m":"海洋","id":"#458"},{"w":"fundamental","m":"根本的","id":"#459"},{"w":"garlic","m":"蒜","id":"#460"},{"w":"pesticide","m":"杀虫剂","id":"#461"},{"w":"certain","m":"确定的","id":"#462"},{"w":"permanent","m":"永久的","id":"#463"},{"w":"candidate","m":"候选人","id":"#464"},{"w":"simply","m":"仅仅","id":"#465"},{"w":"component","m":"零件","id":"#466"},{"w":"statement","m":"陈述","id":"#467"},{"w":"collaborate","m":"合作","id":"#468"},{"w":"deny","m":"否认","id":"#469"},{"w":"regardless of","m":"不管不顾","id":"#470"},{"w":"as for","m":"至于","id":"#471"},{"w":"casually","m":"随便地","id":"#472"},{"w":"dawn","m":"黎明/开端","id":"#473"},{"w":"studio","m":"工作室","id":"#474"},{"w":"breakthrough","m":"突破","id":"#475"},{"w":"alternative","m":"替代的","id":"#476"},{"w":"disappointed","m":"失望的","id":"#477"},{"w":"cruelly","m":"残忍地","id":"#478"},{"w":"phases","m":"阶段","id":"#479"},{"w":"depressing","m":"沮丧的","id":"#480"},{"w":"source","m":"来源","id":"#481"},{"w":"settled","m":"定居/解决","id":"#482"},{"w":"therapists","m":"治疗师","id":"#483"},{"w":"hatch","m":"孵化","id":"#484"},{"w":"portable","m":"便携的","id":"#485"},{"w":"contrary","m":"与……相反","id":"#486"},{"w":"emphasis","m":"强调","id":"#487"},{"w":"sympathy","m":"同情","id":"#488"},{"w":"journalist","m":"记者","id":"#489"},{"w":"squeeze","m":"压榨","id":"#490"},{"w":"strike","m":"打击","id":"#491"},{"w":"represent","m":"代表","id":"#492"},{"w":"occur","m":"发生","id":"#493"},{"w":"alphabet","m":"字母表","id":"#494"},{"w":"secure","m":"获得","id":"#495"},{"w":"dynamic","m":"有活力的","id":"#496"},{"w":"calorie","m":"卡路里","id":"#497"},{"w":"sponsor","m":"赞助","id":"#498"},{"w":"give back","m":"回馈","id":"#499"},{"w":"coincidence","m":"巧合","id":"#500"},{"w":"standard","m":"标准","id":"#501"},{"w":"appetite","m":"食欲","id":"#502"},{"w":"questionnaire","m":"调查问卷","id":"#503"},{"w":"flock","m":"群","id":"#504"},{"w":"manual","m":"使用手册","id":"#505"},{"w":"yet","m":"然而","id":"#506"},{"w":"beginner","m":"初学者","id":"#507"},{"w":"craft","m":"手艺","id":"#508"},{"w":"meet","m":"满足","id":"#509"},{"w":"distinguish","m":"区分","id":"#510"},{"w":"favorable","m":"有利的/赞同的","id":"#511"},{"w":"fair","m":"集市","id":"#512"},{"w":"fierce","m":"猛烈的","id":"#513"},{"w":"journal","m":"日志","id":"#514"},{"w":"standard","m":"标准","id":"#515"},{"w":"desperate","m":"绝望的","id":"#516"},{"w":"assessment","m":"评估","id":"#517"},{"w":"directed","m":"指导","id":"#518"},{"w":"practical","m":"实用的","id":"#519"},{"w":"strain","m":"拉伤","id":"#520"},{"w":"overall","m":"总体上","id":"#521"},{"w":"detect","m":"发现","id":"#522"},{"w":"official","m":"官方","id":"#523"},{"w":"perception","m":"感知","id":"#524"},{"w":"status","m":"地位","id":"#525"},{"w":"collapse","m":"倒塌","id":"#526"},{"w":"temporarily","m":"暂时地","id":"#527"},{"w":"critical","m":"批判性的/关键的","id":"#528"},{"w":"appeal","m":"吸引/呼吁","id":"#529"},{"w":"mutual","m":"相互的","id":"#530"},{"w":"category","m":"类别","id":"#531"},{"w":"desperate","m":"绝望的","id":"#532"},{"w":"flavour","m":"味道","id":"#533"},{"w":"aptitude","m":"天赋","id":"#534"},{"w":"accompany","m":"伴随","id":"#535"},{"w":"firm","m":"坚定的","id":"#536"},{"w":"dramatically","m":"显著地","id":"#537"},{"w":"poisonous","m":"有毒的","id":"#538"},{"w":"tune","m":"曲调/调音","id":"#539"},{"w":"pity","m":"遗憾","id":"#540"},{"w":"generally","m":"一般地/通常","id":"#541"},{"w":"priority","m":"优先/优先权","id":"#542"},{"w":"remove","m":"移除","id":"#543"},{"w":"quit","m":"放弃","id":"#544"},{"w":"state","m":"陈述","id":"#545"},{"w":"secure","m":"安全的/获得","id":"#546"},{"w":"grateful","m":"感激的","id":"#547"},{"w":"profession","m":"专业","id":"#548"},{"w":"pause","m":"停顿","id":"#549"},{"w":"unpack","m":"打开","id":"#550"},{"w":"commitment","m":"承诺/投入","id":"#551"},{"w":"excel","m":"优异；擅长","id":"#552"},{"w":"commitment","m":"奉献/承诺","id":"#553"},{"w":"chore","m":"家务","id":"#554"},{"w":"initial","m":"最初的","id":"#555"},{"w":"fate","m":"命运","id":"#556"},{"w":"run into","m":"偶遇","id":"#557"},{"w":"skeptical","m":"怀疑的","id":"#558"},{"w":"collapse","m":"倒塌","id":"#559"},{"w":"conservative","m":"保守的","id":"#560"},{"w":"discourage","m":"使气馁","id":"#561"},{"w":"somewhat","m":"有点","id":"#562"},{"w":"relieved","m":"如释重负的","id":"#563"},{"w":"stuck","m":"困住","id":"#564"},{"w":"suicide","m":"自杀","id":"#565"},{"w":"victim","m":"受害者","id":"#566"},{"w":"aquarium","m":"水族馆","id":"#567"},{"w":"chore","m":"家务","id":"#568"},{"w":"consequences","m":"后果","id":"#569"},{"w":"account for","m":"解释","id":"#570"},{"w":"furthermore","m":"此外","id":"#571"},{"w":"toughness","m":"坚韧/强硬","id":"#572"},{"w":"bounce","m":"弹跳","id":"#573"},{"w":"alleviate","m":"减轻(痛苦)","id":"#574"},{"w":"what if…","m":"要是……会怎样","id":"#575"},{"w":"block","m":"封堵","id":"#576"},{"w":"degree","m":"学位","id":"#577"},{"w":"association","m":"联系/社团","id":"#578"},{"w":"easy-going","m":"随和的","id":"#579"},{"w":"serve sth. to sb.","m":"句型","id":"#580"},{"w":"accumulation","m":"累积","id":"#581"},{"w":"bargain","m":"讨价还价","id":"#582"},{"w":"visually","m":"视觉上","id":"#583"},{"w":"reform","m":"改革","id":"#584"},{"w":"effectively","m":"有效地","id":"#585"},{"w":"then","m":"然后/那时","id":"#586"},{"w":"condition","m":"条件/状况","id":"#587"},{"w":"process","m":"加工","id":"#588"},{"w":"counter","m":"柜台","id":"#589"},{"w":"enrich","m":"丰富","id":"#590"},{"w":"consistent","m":"一致的","id":"#591"},{"w":"disciplined","m":"有自制力的","id":"#592"},{"w":"as well","m":"也","id":"#593"},{"w":"hand out","m":"分发","id":"#594"},{"w":"pursue","m":"追求","id":"#595"},{"w":"symptom","m":"症状","id":"#596"},{"w":"abruptly","m":"突然","id":"#597"},{"w":"priority","m":"优先","id":"#598"},{"w":"move on","m":"继续","id":"#599"},{"w":"quarrel","m":"争吵","id":"#600"},{"w":"exhausted","m":"筋疲力尽","id":"#601"},{"w":"give","m":"给","id":"#602"},{"w":"separate","m":"分离的","id":"#603"},{"w":"madam","m":"夫人","id":"#604"},{"w":"foster","m":"培养","id":"#605"},{"w":"appropriate","m":"合适的","id":"#606"},{"w":"panic","m":"惊慌","id":"#607"},{"w":"ecological","m":"生态的","id":"#608"},{"w":"concrete","m":"具体的/水泥","id":"#609"},{"w":"weapon","m":"武器","id":"#610"},{"w":"envision","m":"展望","id":"#611"},{"w":"now and then","m":"时不时","id":"#612"},{"w":"reminder","m":"提醒","id":"#613"},{"w":"instinct","m":"本能","id":"#614"},{"w":"ambiguous","m":"模糊的","id":"#615"},{"w":"grilling","m":"盘问","id":"#616"},{"w":"tailor","m":"定制","id":"#617"},{"w":"priority","m":"优先","id":"#618"},{"w":"by chance","m":"偶然","id":"#619"},{"w":"clarify","m":"澄清","id":"#620"},{"w":"miracle","m":"奇迹","id":"#621"},{"w":"regardless of","m":"不管","id":"#622"},{"w":"leisurely","m":"闲暇的","id":"#623"},{"w":"grocery","m":"杂货","id":"#624"},{"w":"thus","m":"因此","id":"#625"},{"w":"digest","m":"消化","id":"#626"},{"w":"temporary","m":"暂时的","id":"#627"},{"w":"severe","m":"严重的/严厉的","id":"#628"},{"w":"perfumes","m":"香味","id":"#629"},{"w":"deliberately","m":"故意地","id":"#630"},{"w":"apply","m":"应用","id":"#631"},{"w":"whether","m":"是否","id":"#632"},{"w":"shore","m":"岸；滨","id":"#633"},{"w":"résumé","m":"简历/摘要","id":"#634"},{"w":"fertilizer","m":"肥料","id":"#635"},{"w":"jelly","m":"果冻","id":"#636"},{"w":"recognition","m":"认可","id":"#637"},{"w":"permission","m":"允许","id":"#638"},{"w":"chalk up","m":"写下","id":"#639"},{"w":"little","m":"几乎不（生）","id":"#640"},{"w":"blueprint","m":"蓝图","id":"#641"},{"w":"cultivate","m":"培养","id":"#642"},{"w":"adequate","m":"充足的","id":"#643"},{"w":"counts","m":"重要","id":"#644"},{"w":"take place","m":"发生","id":"#645"},{"w":"turn up","m":"出现","id":"#646"},{"w":"single-use","m":"一次性","id":"#647"},{"w":"tense","m":"时态","id":"#648"},{"w":"right","m":"正好（生意）","id":"#649"},{"w":"workloads","m":"工作量","id":"#650"},{"w":"affection","m":"喜爱","id":"#651"},{"w":"stimulate","m":"激发","id":"#652"},{"w":"ingredient","m":"成分","id":"#653"},{"w":"distinct","m":"有区别的/清晰的","id":"#654"},{"w":"nature","m":"本能/自然","id":"#655"},{"w":"back off","m":"慢慢后退","id":"#656"},{"w":"casual","m":"随便的","id":"#657"},{"w":"takeout","m":"外卖","id":"#658"},{"w":"vote","m":"投票","id":"#659"},{"w":"curtain","m":"窗帘","id":"#660"},{"w":"device","m":"装置","id":"#661"},{"w":"tight","m":"牢固的","id":"#662"},{"w":"seal","m":"封住","id":"#663"},{"w":"drop by","m":"拜访","id":"#664"},{"w":"mindset","m":"心态","id":"#665"},{"w":"recall","m":"回忆","id":"#666"},{"w":"ultimately","m":"最后","id":"#667"},{"w":"content","m":"含量","id":"#668"},{"w":"complement","m":"结构","id":"#669"},{"w":"pay check","m":"工资","id":"#670"},{"w":"indicate","m":"表明","id":"#671"},{"w":"temporary","m":"暂时的","id":"#672"},{"w":"property","m":"财产/房产","id":"#673"},{"w":"moved","m":"感动的","id":"#674"},{"w":"commitment","m":"承诺","id":"#675"},{"w":"awkward","m":"笨拙的","id":"#676"},{"w":"hand in","m":"上交","id":"#677"},{"w":"inseparable","m":"不可分离","id":"#678"},{"w":"overlook","m":"忽视","id":"#679"},{"w":"parch","m":"烘烤/干枯","id":"#680"},{"w":"relatives","m":"亲戚","id":"#681"},{"w":"tiny","m":"小的","id":"#682"},{"w":"heat","m":"热","id":"#683"},{"w":"appearance","m":"外表","id":"#684"},{"w":"faith","m":"信念","id":"#685"},{"w":"popularity","m":"受欢迎","id":"#686"},{"w":"brave","m":"勇敢面对","id":"#687"},{"w":"frame","m":"框架","id":"#688"},{"w":"gaze","m":"注视","id":"#689"},{"w":"prosperity","m":"繁荣","id":"#690"},{"w":"classification","m":"分类","id":"#691"},{"w":"substitute","m":"代替","id":"#692"},{"w":"relatively","m":"相对","id":"#693"},{"w":"obstruction","m":"阻碍","id":"#694"},{"w":"corridor","m":"长廊","id":"#695"},{"w":"suburb","m":"郊区","id":"#696"},{"w":"efforts","m":"努力","id":"#697"},{"w":"capture","m":"捕捉","id":"#698"},{"w":"potential","m":"潜力","id":"#699"},{"w":"previously","m":"之前","id":"#700"},{"w":"exclusively","m":"专门地","id":"#701"},{"w":"sustainable","m":"可持续的","id":"#702"},{"w":"eliminate","m":"清除","id":"#703"},{"w":"pay off","m":"得到回报","id":"#704"},{"w":"admission","m":"入场/进入","id":"#705"},{"w":"consist of","m":"由……组成","id":"#706"},{"w":"initially","m":"起初","id":"#707"},{"w":"without","m":"不用/没有","id":"#708"},{"w":"facial","m":"面部","id":"#709"},{"w":"broom","m":"扫把","id":"#710"},{"w":"trial","m":"审判","id":"#711"},{"w":"leave behind","m":"把……留在身后","id":"#712"},{"w":"turn out","m":"结果是","id":"#713"},{"w":"defeat","m":"失败","id":"#714"},{"w":"conclude","m":"总结","id":"#715"},{"w":"recipe","m":"菜谱","id":"#716"},{"w":"persistence","m":"坚持","id":"#717"},{"w":"constant","m":"不断的","id":"#718"},{"w":"out of sight","m":"看不见","id":"#719"},{"w":"instructor","m":"指导员","id":"#720"},{"w":"manner","m":"方式/举止","id":"#721"},{"w":"pay off","m":"回报","id":"#722"},{"w":"exhausted","m":"筋疲力尽的","id":"#723"},{"w":"heal","m":"治愈","id":"#724"},{"w":"perhaps","m":"也许","id":"#725"},{"w":"foster","m":"培养","id":"#726"},{"w":"pursue","m":"追求","id":"#727"},{"w":"handle","m":"处理/应对/把手","id":"#728"},{"w":"mutual","m":"相互的","id":"#729"},{"w":"reserve","m":"预定","id":"#730"},{"w":"urge","m":"急切的/催促","id":"#731"},{"w":"each other","m":"彼此","id":"#732"},{"w":"section","m":"部分","id":"#733"},{"w":"rigid","m":"死板的","id":"#734"},{"w":"side effect","m":"副作用","id":"#735"},{"w":"allergic","m":"过敏的","id":"#736"},{"w":"diving","m":"跳水","id":"#737"},{"w":"above all","m":"最重要的是","id":"#738"},{"w":"conduct","m":"实施/管理/组织","id":"#739"},{"w":"persistent","m":"持续的/坚持不懈的","id":"#740"},{"w":"call off","m":"取消","id":"#741"},{"w":"capture","m":"捕捉","id":"#742"},{"w":"supply","m":"供应","id":"#743"},{"w":"distract","m":"使分心","id":"#744"},{"w":"fascinate","m":"吸引","id":"#745"},{"w":"guarantee","m":"保证","id":"#746"},{"w":"physician","m":"内科医生","id":"#747"},{"w":"assess","m":"评估","id":"#748"},{"w":"commitment","m":"投入","id":"#749"},{"w":"subjective","m":"主观的","id":"#750"},{"w":"instead of","m":"而不是","id":"#751"},{"w":"offensive","m":"冒犯的","id":"#752"},{"w":"fade away","m":"消退","id":"#753"},{"w":"cage","m":"笼子","id":"#754"},{"w":"allocate","m":"分配","id":"#755"},{"w":"emphasizes","m":"强调","id":"#756"},{"w":"occasionally","m":"偶然地","id":"#757"},{"w":"wander","m":"漫游","id":"#758"},{"w":"promote","m":"促销","id":"#759"},{"w":"put","m":"放/摆","id":"#760"},{"w":"competent","m":"有能力的","id":"#761"},{"w":"irresistible","m":"不可抗拒","id":"#762"},{"w":"digest","m":"消化","id":"#763"},{"w":"abstract","m":"抽象的","id":"#764"},{"w":"drawback","m":"缺点","id":"#765"},{"w":"licenses","m":"执照/许可证","id":"#766"},{"w":"demanding","m":"高要求的","id":"#767"},{"w":"update","m":"近况（生）","id":"#768"},{"w":"indifferent","m":"漠视的","id":"#769"},{"w":"fasten","m":"系紧","id":"#770"},{"w":"chase","m":"追求","id":"#771"},{"w":"porridge","m":"粥","id":"#772"},{"w":"awesome","m":"极好的/令人惊叹的","id":"#773"},{"w":"in addition","m":"其次","id":"#774"},{"w":"form","m":"形式/形成","id":"#775"},{"w":"underway","m":"在进行中","id":"#776"},{"w":"matter","m":"重要","id":"#777"},{"w":"daring","m":"勇敢的","id":"#778"},{"w":"prosperous","m":"繁荣的","id":"#779"},{"w":"escape","m":"逃跑","id":"#780"},{"w":"against","m":"反对","id":"#781"},{"w":"construction","m":"建造","id":"#782"},{"w":"pace","m":"步伐","id":"#783"},{"w":"work-out","m":"锻炼","id":"#784"},{"w":"anyhow","m":"反正","id":"#785"},{"w":"distinct","m":"清晰的/有区分的","id":"#786"},{"w":"evolution","m":"进化","id":"#787"},{"w":"imperfection","m":"不完善","id":"#788"},{"w":"roughly","m":"大约","id":"#789"},{"w":"instruct","m":"指导","id":"#790"},{"w":"fix","m":"修理/固定（v.）","id":"#791"},{"w":"settle down","m":"定居","id":"#792"},{"w":"inseparable","m":"不可分离","id":"#793"},{"w":"individual","m":"个人","id":"#794"},{"w":"significant","m":"巨大的","id":"#795"},{"w":"pros and cons","m":"利与弊","id":"#796"},{"w":"bright","m":"聪明的/明亮的","id":"#797"},{"w":"rare","m":"稀少的","id":"#798"},{"w":"enthusiasm","m":"热情","id":"#799"},{"w":"alternative","m":"选择","id":"#800"},{"w":"uncover","m":"揭示","id":"#801"},{"w":"gallery","m":"画廊","id":"#802"},{"w":"fed up with","m":"受够了","id":"#803"},{"w":"condition","m":"条件/状况","id":"#804"},{"w":"repetitive","m":"重复的","id":"#805"},{"w":"towel","m":"毛巾","id":"#806"},{"w":"deal","m":"交易","id":"#807"},{"w":"inform","m":"通知","id":"#808"},{"w":"brief","m":"简短的","id":"#809"},{"w":"promising","m":"有前途","id":"#810"},{"w":"specifically","m":"明确地","id":"#811"},{"w":"firm","m":"坚定的/公司","id":"#812"},{"w":"ownership","m":"所有权（n.）","id":"#813"},{"w":"thick","m":"厚的","id":"#814"},{"w":"make sense","m":"有道理","id":"#815"},{"w":"wrap","m":"包裹","id":"#816"}];
+/* 判定逻辑：中文释义的归一化与答案匹配（纯函数，可单独测试） */
+
+const PUNCT_RE = /[\s，,。.；;、：:！!？?"'“”‘’（）()【】\[\]…·—\-_/／|]/g;
+
+/** 归一化中文答案：全角转半角、去括号注释、去标点与空格 */
+function normalizeCN(input) {
+  return String(input == null ? '' : input)
+    .normalize('NFKC')
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .replace(PUNCT_RE, '')
+    .toLowerCase();
+}
+
+/** 把释义拆成候选答案，如 "实用的/切实可行的" -> ["实用的","切实可行的"] */
+function answerKeys(meaning) {
+  return String(meaning || '')
+    .split('/')
+    .map(normalizeCN)
+    .filter(Boolean);
+}
+
+/**
+ * 判断用户填写的中文是否正确。
+ * 规则：
+ *   - 与任一释义完全一致 -> 对
+ *   - 双方都 >= 2 字且互相包含 -> 对（如 "归功于某人" 命中 "把归功于某人"）
+ *   - lenient 模式下不做长度限制（"要" 也能命中 "重要"）
+ */
+function judgeAnswer(input, card, opts) {
+  const lenient = !!(opts && opts.lenient);
+  const user = normalizeCN(input);
+  if (!user) return false;
+  const keys = answerKeys(card && card.m);
+  for (const key of keys) {
+    if (key === user) return true;
+    if (lenient) {
+      if (key.includes(user) || user.includes(key)) return true;
+    } else if (key.length >= 2 && user.length >= 2 && (key.includes(user) || user.includes(key))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { normalizeCN, answerKeys, judgeAnswer };
+}
+
+const $=s=>document.querySelector(s),key='beidanci.unified.1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const dict=new Map(),extra={51:'做某事是……的',212:'为某人提供某物',297:'给某人提供某物',580:'给某人端上某物'};
+deck.forEach((c,i)=>{c.n=i+1;if(extra[c.n])c.m=extra[c.n];if(!dict.has(c.w))dict.set(c.w,{w:c.w,ms:new Set(),n:c.n});c.m.split('/').forEach(m=>dict.get(c.w).ms.add(m))});
+const words=[...dict.values()].map(c=>({w:c.w,m:[...c.ms].join('/'),n:c.n})),byWord=new Map(words.map(c=>[c.w,c]));
+const baseCount=words.length;
+function validPair(w,m){return typeof w==='string'&&typeof m==='string'&&w.length<=100&&m.length<=180&&/[a-z]/i.test(w)&&/^[a-zA-Z0-9 .,’'&()!?+…\-]+$/.test(w)&&!(w in Object.prototype)&&/[\u3400-\u9fff]/.test(m)&&!/[<>\n\r]/.test(m)}
+function allowedWords(list=[]){
+ if(!Array.isArray(list)||list.length>5000)throw Error();
+ let names=new Set(words.slice(0,baseCount).map(c=>c.w)),seen=new Set([...names].map(w=>w.toLowerCase()));
+ for(let {w,m} of list){if(!validPair(w,m)||seen.has(w.toLowerCase()))throw Error();seen.add(w.toLowerCase());names.add(w)}
+ return names
+}
+function rebuild(list=[]){
+ deck.length=816;words.length=baseCount;byWord.clear();words.forEach(c=>byWord.set(c.w,c));
+ for(let {w,m} of list){const c={w,m,n:deck.length+1,id:'#'+(deck.length+1)};deck.push(c);words.push(c);byWord.set(w,c)}
+}
+function shuffled(){const a=words.map(c=>c.w);for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const blank=()=>({version:3,mode:'fixed',fixed:0,random:0,order:shuffled(),style:matchMedia('(pointer:coarse)').matches?'flip':'type',settings:{goal:30,speak:false,lenient:false},cards:{},days:{}});
+let chosen=new Set(),pickBack='learn',onlyChosen=false;
+function validTask(t,max){
+ if(!t)return true;
+ const ids=new Set(t.ids);
+ return Array.isArray(t.ids)&&ids.size>0&&ids.size===t.ids.length&&t.ids.every(n=>Number.isInteger(n)&&n>0&&n<=max)&&Array.isArray(t.order)&&t.order.length===ids.size&&new Set(t.order).size===ids.size&&t.order.every(n=>ids.has(n))&&Number.isInteger(t.pos)&&t.pos>=0&&t.pos<=ids.size&&Number.isSafeInteger(t.round)&&t.round>0&&Array.isArray(t.done)&&t.done.every(n=>ids.has(n))&&typeof t.date==='string'
+}
+function taskEntry(){
+ const t=s.task;
+ return '<button class="taskLink wide" data-a="'+(t?'task':'pick')+'"><b>今日任务</b><span>'+(t?(t.date===day()?'':'上次 · ')+t.done.length+' / '+t.ids.length+' 题　›':'＋ 选词创建')+'</span></button>'
+}
+function pickView(){
+ return '<div class="split"><h1>选择任务词</h1>'+btn('cancelPick','取消','plain')+'</div><section class="panel pickPanel"><div class="split">'+btn('first30','前 30 题','mark')+btn('next30','接着选 30 题')+btn('clearPick','清空','plain')+'</div><p class="sub">按自测表题号选择，可添加多个范围，也可逐个勾选。</p><div class="row range"><input id="fromN" aria-label="起始题号" type="number" inputmode="numeric" min="1" max="'+deck.length+'" value="1"> 至 <input id="toN" aria-label="结束题号" type="number" inputmode="numeric" min="1" max="'+deck.length+'" value="30">'+btn('addRange','加入范围')+'</div></section><div class="pickBar split">'+btn('chosenOnly','只看已选','plain')+btn('saveTask','设为今日任务 · '+chosen.size,'primary',chosen.size?'':'disabled')+'</div><input class="wide" id="search" type="search" placeholder="查英文、中文或题号" value="'+esc(query)+'"><div id="list" class="list"></div>'
+}
+function taskView(){
+ const t=s.task;
+ return '<div class="split"><h1>今日任务</h1>'+btn('learn','返回学习','plain')+'</div><div class="panel"><div class="split"><h2>第 '+t.round+' 轮 · 已练 '+t.done.length+' / '+t.ids.length+'</h2>'+btn('pick','调整选词','plain')+'</div><div class="track"><div style="width:'+t.done.length/t.ids.length*100+'%"></div></div><div class="actions">'+btn('taskRun',t.pos>=t.order.length?'顺序再背':t.pos?'继续背':'按序背','primary')+btn('taskShuffle',t.pos?'打乱重背':'打乱开背')+'</div></div><div class="split"><h2>任务词表</h2><small>'+esc(t.date)+' · '+t.ids.length+' 题</small></div><div class="list" id="list"></div>'
+}
+function taskRow(c){
+ const picking=view==='pick';
+ const label='<small>#'+c.n+'</small><div><b>'+esc(c.w)+'</b><p>'+esc(c.m)+'</p></div>';
+ return picking?'<label class="item choice">'+label+'<input type="checkbox" data-choice="'+c.n+'" '+(chosen.has(c.n)?'checked':'')+'></label>':'<div class="item">'+label+btn('taskAt',s.task.done.includes(c.n)?'已练 ✓':'练习','plain','data-n="'+c.n+'"')+'</div>'
+}
+function updatePick(){
+ const b=$('[data-a=saveTask]');b.disabled=!chosen.size;b.textContent='设为今日任务 · '+chosen.size;
+ $('[data-a=chosenOnly]').textContent=onlyChosen?'查看全部':'只看已选'
+}
+function taskPage(name){
+ view=name;query='';onlyChosen=false;render();scrollTo(0,0)
+}
+function openTask(){
+ if(!s.task)return;
+ if(!quiz&&result)s[s.mode]++;
+ quiz=null;clearCard();save();taskPage('task')
+}
+function startTask(action,n){
+ const t=s.task;if(!t)return;
+ const fresh=action==='taskShuffle'||action==='taskAgain'||(action==='taskRun'&&t.pos>=t.ids.length);
+ if(fresh){
+  if(t.pos||t.done.length)t.round++;
+  const prev=t.order[t.pos]||t.order[0];t.order=t.ids.slice();t.pos=0;t.done=[];
+  if(action==='taskShuffle'){
+   for(let i=t.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t.order[i],t.order[j]]=[t.order[j],t.order[i]]}
+   if(t.order.length>1&&prev===t.order[0]) [t.order[0],t.order[1]]=[t.order[1],t.order[0]]
+  }
+ }
+ if(action==='taskAt')t.pos=t.order.indexOf(n);
+ t.date=day();quiz={task:true,list:t.order,pos:t.pos};view='learn';scrollTo(0,0);resetCard()
+}
+function taskAction(a,n){
+ if(a==='pick'){
+  pickBack=view;chosen=new Set(s.task?.ids||[]);taskPage('pick')
+ }else if(a==='cancelPick'){taskPage(pickBack)}
+ else if(a==='task'){openTask()}
+ else if(a==='chosenOnly'){onlyChosen=!onlyChosen;query='';$('#search').value='';updatePick();rows()}
+ else if(['first30','next30','clearPick','addRange'].includes(a)){
+  let lo=1,hi=30;
+  if(a==='next30'){lo=1+Math.max(0,...chosen);hi=Math.min(deck.length,lo+29)}
+  if(a==='addRange'){lo=$('#fromN').valueAsNumber;hi=$('#toN').valueAsNumber}
+  if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo<1||hi>deck.length||lo>hi){toast('请选择 1 至 '+deck.length+' 之间的有效范围');return true}
+  if(a!=='addRange')chosen.clear();
+  if(a!=='clearPick')for(let i=lo;i<=hi;i++)chosen.add(i);
+  $('#fromN').value=lo;$('#toN').value=hi;
+  query='';$('#search').value='';onlyChosen=!!chosen.size;updatePick();rows()
+ }else if(a==='saveTask'){
+  const ids=[...chosen].sort((a,b)=>a-b);if(!ids.length)return true;
+  if(s.task&&ids.join()===s.task.ids.join()){s.task.date=day();openTask();return true}
+  if(s.task&&!confirm('用这 '+ids.length+' 题替换原任务？历史答题记录和错词本会保留。'))return true;
+  s.task={ids,order:ids.slice(),pos:0,round:1,date:day(),done:[]};openTask()
+ }else if(['taskRun','taskAt','taskAgain','taskShuffle'].includes(a)){startTask(a,n)}
+ else return false;
+ return true
+}
+
+function migrate(old,s=blank()){
+ if(!old?.cards||!old.days)throw Error();
+ if(old.version===3){
+ const allowed=allowedWords(old.extra);if(!validTask(old.task,816+allowed.size-baseCount)||old.reviewSession?.task)throw Error();
+ if(!['fixed','random'].includes(old.mode)||!['type','flip'].includes(old.style)||!Array.isArray(old.order)||old.order.length!==allowed.size||new Set(old.order).size!==allowed.size||!old.order.every(w=>allowed.has(w))||![old.fixed,old.random].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=(i?allowed.size:816+allowed.size-baseCount))||!Number.isInteger(old.settings?.goal)||old.settings.goal<1||old.settings.goal>500)throw Error();
+ for(const c of Object.values(old.cards))if(!c||![c.ok,c.bad,c.streak].every(Number.isFinite))throw Error();
+ for(const d of Object.values(old.days))if(!Array.isArray(d.ok)||!Number.isFinite(d.bad)||!Number.isFinite(d.tries))throw Error();
+ const r=old.reviewSession;
+ if(r&&(!Array.isArray(r.list)||!Number.isInteger(r.pos)||r.pos<0||r.pos>=r.list.length||r.list.length>allowed.size||!r.list.every(w=>allowed.has(w))))throw Error();
+ return old}
+ if(old.v!==2||!Number.isInteger(old.settings?.goal)||old.settings.goal<1||old.settings.goal>500)throw Error();
+ const name=k=>old.fixed?deck[Number(k.slice(1))-1]?.w:k;
+ if(old.fixed)s.fixed=Math.min(816,Math.max(0,Math.floor(Number(old.cursor)||0)));
+ Object.assign(s.settings,old.settings);
+ for(let [k,c] of Object.entries(old.cards)){let w=name(k);if(!dict.has(w))continue;if(![c.ok,c.bad,c.streak].every(Number.isFinite))throw Error();let a=s.cards[w]??={ok:0,bad:0,streak:0};a.ok+=c.ok;a.bad+=c.bad;if((c.lastSeen||0)>=(a.lastSeen||0)){a.streak=c.streak;a.lastSeen=c.lastSeen}}
+ for(let [k,d] of Object.entries(old.days)){if(!Array.isArray(d.ok)||!Number.isFinite(d.bad)||!Number.isFinite(d.tries))throw Error();let a=s.days[k]??={ok:[],bad:0,tries:0};a.ok=[...new Set(a.ok.concat(d.ok.map(name).filter(Boolean)))];a.bad+=d.bad||0;a.tries+=d.tries||0}
+ return s
+}
+let s=blank(),view='learn',quiz=null,result=null,reveal=false,filter='all',query='',draft='',timer;
+function snapshot(){return JSON.stringify(result&&!quiz?{...s,[s.mode]:Math.min(total(),index()+1)}:s)}
+function save(){try{localStorage.setItem(key,JSON.stringify(recordData()));$('#warn').hidden=true}catch{$('#warn').hidden=false}}
+try{let x=localStorage.getItem(key);if(x)s=migrate(JSON.parse(x));else{for(const k of ['beidanci.v2','beidanci.print.v1']){let data=localStorage.getItem(k);if(data)s=migrate(JSON.parse(data),s)}save()}}catch{$('#warn').hidden=false}
+rebuild(s.extra);quiz=s.taskActive&&s.task?{task:true,list:s.task.order,pos:s.task.pos}:s.reviewSession||null;delete s.taskActive;delete s.reviewSession;
+function day(i=0){let d=new Date();d.setDate(d.getDate()-i);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+const today=()=>s.days[day()]??={ok:[],bad:0,tries:0},card=w=>s.cards[w]??{ok:0,bad:0,streak:0},due=w=>card(w).bad>0&&card(w).streak<2,pin=w=>!!card(w).pin,book=w=>due(w)||pin(w);
+function toast(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,1900)}
+const btn=(a,t,c='',more='')=>'<button data-a="'+a+'" class="'+c+'" '+more+'>'+t+'</button>';
+function icon(a,fill=false){const paths={learn:'M3 6Q7 3 12 7Q17 3 21 6V20Q16 17 12 20Q8 17 3 20ZM12 7V20',book:'M5 5Q5 3 7 3H17Q19 3 19 5V21L12 16L5 21Z',bank:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',stats:'M4 20V13H7V20ZM11 20V4H14V20ZM18 20V9H21V20Z',pin:'M12 2L15 8.6L22 9.5L17 14.5L18.2 21.5L12 18L5.8 21.5L7 14.5L2 9.5L9 8.6Z',settings:'M3 7H7M11 7H21M3 17H13M17 17H21M11 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0'};return '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[a]+'"/></svg>'}
+function theme(){document.body.classList.toggle('dark',s.theme==='dark'||(s.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))}
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',theme);
+$('header>button').innerHTML=icon('settings')+'设置与备份';
+function tabs(){ $('#nav').innerHTML=[['learn','学习'],['book','错词本 <span id="count">'+(words.filter(c=>book(c.w)).length||'')+'</span>'],['bank','词库'],['stats','记录']].map(([v,t])=>btn(v,icon(v)+'<span>'+t+'</span>',view===v?'on':'')).join('')}
+function goal(){let d=today(),g=s.settings.goal;return '<div class="goal"><div class="split">'+btn('target','今日目标　<b>'+d.tries+' / '+g+'</b>','plain')+'<small>'+(d.tries>=g?'目标已达成 ✓':'还差 '+(g-d.tries)+' 题')+'</small></div><div class="track"><div style="width:'+Math.min(100,d.tries/g*100)+'%"></div></div></div>'}
+const index=()=>quiz?quiz.pos:s[s.mode],total=()=>quiz?quiz.list.length:s.mode==='fixed'?deck.length:words.length,current=()=>quiz?.task?deck[quiz.list[index()]-1]:quiz?byWord.get(quiz.list[index()]):s.mode==='fixed'?deck[index()]:byWord.get(s.order[index()]);
+function marker(c,short=false){return btn('pin',icon('pin',pin(c.w))+(pin(c.w)?(short?'已标记':'已加入错词本'):(short?'标记':'加入错词本')),pin(c.w)?'marked':'','data-n="'+c.n+'" aria-pressed="'+pin(c.w)+'"')}
+function mixButton(){
+ const left=total()-index()-(result?1:0);
+ const icon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 4-2 5-4m4-5c1-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>';
+ return btn('mix',icon+(left<2?'打乱重背':'打乱'),'mix',left<2?'title="重新开始随机练习"':'title="仅打乱本轮剩余的词"')
+}
+function mixRemaining(){
+ if(quiz||s.mode!=='random')return;
+ const start=index()+(result?1:0);
+ if(total()-start<2){s.order=shuffled();move(0);toast('已重新打乱，开始新一轮');return}
+ const previous=s.order[start];
+ for(let i=s.order.length-1;i>start;i--){
+  const j=start+Math.floor(Math.random()*(i-start+1));
+  [s.order[i],s.order[j]]=[s.order[j],s.order[i]]
+ }
+ if(s.order[start]===previous){
+  const j=start+1+Math.floor(Math.random()*(s.order.length-start-1));
+  [s.order[start],s.order[j]]=[s.order[j],s.order[start]]
+ }
+ move(start);toast('已打乱剩余 '+(total()-start)+' 个词')
+}
+function learn(){
+ let i=index(),c=current(),fixed=s.mode==='fixed',type=s.style==='type';
+ let head=goal()+(!quiz?taskEntry():'')+'<div class="split">'+(quiz?.task?btn('task','‹ 今日任务'):quiz?btn('book','‹ 返回错词本'):'<div class="seg">'+btn('fixed','固定顺序',fixed?'on':'')+btn('random','随机顺序',!fixed?'on':'')+'</div>')+'<div class="seg styles" role="group" aria-label="练习方式">'+btn('flip','翻卡',type?'':'on','aria-pressed="'+(!type)+'"')+btn('type','打字',type?'on':'','aria-pressed="'+type+'"')+'</div></div>';
+ if(!c&&quiz?.task)return head+'<div class="panel card"><h2>第 '+s.task.round+' 轮结束</h2><p class="meaning">已练 '+s.task.done.length+' / '+total()+' 题</p><div class="actions">'+btn('taskAgain','按序再背')+btn('taskShuffle','打乱再背','primary')+'</div></div>';
+ if(!c)return head+'<div class="panel card"><h1>'+(quiz?'本轮复习结束':'已到本轮末尾')+'</h1><p class="meaning">今日已完成 '+today().tries+' 题</p><div class="actions">'+btn('book','查看错词本')+btn('restart',quiz?'返回学习':fixed?'从头再背':'重新打乱','primary')+'</div></div>';
+ let loc=quiz?'错词复习':fixed?i>=816?'自定义词 · '+(i-815):'第 '+(1+Math.floor(i/68))+' 页 · '+(Math.floor(i%68/2)+1)+' 行'+(i%2?'右':'左')+'栏':'随机练习';
+ let body=result?'<div class="meaning">'+esc(c.m)+'</div><p class="'+(result.ok?'ok':'bad')+'">'+(result.ok?'✓ 回答正确':result.text?'你的答案：'+esc(result.text)+' · 已加入待练':'已加入答错待练')+'</p><div class="actions">'+(!result.ok?btn('correct','算我答对'):'')+btn('next',i===total()-1?'完成本轮':'下一题 →','primary')+'</div>':
+ reveal?'<div class="meaning">'+esc(c.m)+'</div><div class="actions">'+btn('miss','还不熟')+btn('know','记住了','primary')+'</div>':
+ type?'<form class="actions" id="answerForm"><input id="answer" value="'+esc(draft)+'" placeholder="输入中文释义" aria-label="中文释义" autocomplete="off" enterkeyhint="go"><button class="primary check">检查</button></form><div class="split tools" style="margin-top:14px">'+btn('miss','不认识','plain')+btn('show','查看释义','plain')+'</div>':'<div class="actions">'+btn('show','翻开看释义','primary')+'</div>';
+ return head+'<section class="panel card"><div class="split">'+(quiz?.task?btn('taskShuffle','打乱重背','mix'):quiz||fixed?'<small>'+loc+'</small>':mixButton())+marker(c)+'</div><h1 class="word '+(c.w.length>14?'long':'')+'">'+esc(c.w)+'</h1>'+btn('sound','<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg> 发音','sound')+body+'</section><div class="split tools">'+btn('prev','‹ 上一题','',i?'':'disabled')+(fixed&&!quiz?btn('jump',(i+1)+' / '+total()+' · 跳转','plain'):'<small>'+(i+1)+' / '+total()+'</small>')+btn('next',result?'继续 ›':'跳过 ›')+'</div><footer>'+(quiz?.task?'今日任务 · 第 '+s.task.round+' 轮 · 仅练所选 '+total()+' 题':quiz?'连续答对两次移出待练，手动标记会保留':fixed?'前 816 题按表逐行练习，导入词接在末尾':'相同单词合并释义，每轮不重复')+'<span class="desk">　·　Enter 继续，Ctrl + Enter 不认识</span></footer>'
+}
+function filtered(){let q=query.trim().toLowerCase();
+ if(view==='task')return s.task.ids.map(n=>deck[n-1]);
+ if(view==='pick')return deck.filter(c=>(!onlyChosen||chosen.has(c.n))&&(!q||c.n===Number(q)||c.w.toLowerCase().includes(q)||c.m.includes(q)));
+ if(!q&&view==="bank")return words;return words.filter(c=>(view==='bank'||(filter==='pin'?pin(c.w):filter==='due'?due(c.w):book(c.w)))&&(!q||c.w.toLowerCase().includes(q)||c.m.includes(q)||deck[Number(q)-1]?.w===c.w))}
+function listView(){if(view==='pick')return pickView();if(view==='task')return taskView();let b=view==='book';return (b?'':taskEntry())+ '<h1>'+(b?'错词本':'全部词库')+'</h1>'+(b?'':'<div class="split" style="margin:10px 0"><button data-a="upload" class="primary">导入 TXT</button>'+(s.extra?.length?btn('goto','自定义词 · '+s.extra.length,'','data-n="817"'):'')+'</div>')+'<p class="sub" style="margin:6px 0 18px">'+(b?'连续答对两次移出待练。手动标记的词会一直保留，直到你取消。':'同词合并显示，点击题号可回到自测表练习。')+'</p>'+(b?'<div class="seg">'+[['all','全部'],['pin','手动标记'],['due','答错待练']].map(([a,t])=>btn(a,t,filter===a?'on':'')).join('')+'</div>':'')+'<input style="margin-top:14px" class="wide" type="search" id="search" aria-label="搜索词库" placeholder="搜索英文、中文或题号" value="'+esc(query)+'"><div class="list" id="list"></div>'}
+let listObserver=null,searchFrame=0;
+function stopList(){listObserver?.disconnect();listObserver=null;cancelAnimationFrame(searchFrame)}
+function rowHTML(c){if(view==='task'||view==='pick')return taskRow(c);return '<div class="item">'+btn('goto','#'+(deck[Number(query)-1]?.w===c.w?Number(query):c.n),'plain','data-n="'+(deck[Number(query)-1]?.w===c.w?Number(query):c.n)+'"')+'<div><b>'+esc(c.w)+'</b><p>'+esc(c.m)+'</p><small>'+(due(c.w)?'待练 · 再答对 '+(2-card(c.w).streak)+' 次':card(c.w).ok?'已答对 '+card(c.w).ok+' 次':'未练习')+'</small></div>'+marker(c,true)+'</div>'}
+function rows(minimum=16){
+ stopList();
+ const root=$('#list');if(!root)return;
+ const data=filtered(),isBook=view==='book';
+ root.innerHTML='<div class="split"><b>共 '+data.length+' 个词</b>'+(isBook&&data.length?btn('practice','练习这 '+data.length+' 个词','primary'):'')+'</div><div class="panel" id="wordRows"></div>';
+ const body=$('#wordRows');
+ if(!data.length){body.textContent=view==='pick'&&!query?'还没有勾选，点击查看全部继续选词':query?'没找到匹配的词':filter==='due'?'暂时没有待练的错词':'遇到不熟的词，点 ☆ 就能收进这里。';return}
+ let pos=0;
+ function append(size){
+   if(!body.isConnected)return;
+   const end=Math.min(pos+size,data.length);
+   const group=document.createElement('div');group.className='wordChunk';
+   group.innerHTML=data.slice(pos,end).map(rowHTML).join('');
+   body.append(group);pos=end;
+   if(pos>=data.length){listObserver?.disconnect();return}
+   if(listObserver)listObserver.observe(group.lastElementChild);
+ }
+ if('IntersectionObserver' in window){
+   listObserver=new IntersectionObserver((entries,obs)=>{
+     if(obs!==listObserver||!body.isConnected)return;
+     for(const e of entries)if(e.isIntersecting){obs.unobserve(e.target);append(18);break}
+   },{rootMargin:'0px 0px 750px 0px'});
+ }
+ append(listObserver?minimum:data.length)
+}
+function updateMarker(n){
+ const button=$('#wordRows [data-a="pin"][data-n="'+n+'"]');
+ if(!button)return;
+ $('#count').textContent=words.filter(c=>book(c.w)).length||'';
+ const c=deck[n-1];
+ if(view==='book'&&!(filter==='pin'?pin(c.w):filter==='due'?due(c.w):book(c.w))){
+   rows(Math.max(16,document.querySelectorAll('#wordRows .item').length));return
+ }
+ button.outerHTML=marker(c,true);
+ bounce($('#wordRows [data-a="pin"][data-n="'+n+'"] svg'))
+}
+
+const rollbackKey=key+'.beforeImport';
+function recordData(){
+ const copy=JSON.parse(snapshot());copy.taskActive=!!quiz?.task;
+ if(quiz&&!quiz.task&&index()+(result?1:0)<quiz.list.length)copy.reviewSession={list:quiz.list,pos:index()+(result?1:0)};
+ else delete copy.reviewSession;
+ return copy
+}
+function exportRecord(){
+ const now=new Date(),date=day()+'-'+[now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,'0')).join('');
+ const data=JSON.stringify({...recordData(),exportedAt:now.getTime(),source:window.VocabApp?'Android':'HTML'});
+ if(window.VocabApp){VocabApp.exportData(data,date);return}
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));link.download='背诵记录-'+date+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function transferPanel(){
+ let undo=false;try{undo=!!localStorage.getItem(rollbackKey)}catch{}
+ return '<div class="panel"><h2>跨设备续背</h2><p class="sub" style="margin-top:8px">导出 JSON 文件发到另一台设备，再点「导入续背」。包含今日任务、学习位置、随机顺序、错词本、自定义词和每日记录。</p><div class="actions" style="margin-top:14px">'+btn('export','导出记录','primary')+btn('import','导入续背')+'</div>'+(undo?btn('rollback','恢复导入前的记录','plain wide'):'')+'</div>'
+}
+function describeRecord(data){
+ if(data.taskActive&&data.task)return '今日任务 · 第 '+data.task.round+' 轮，已练 '+data.task.done.length+' / '+data.task.ids.length+' 题';
+ const p=data.reviewSession,mode=data.mode,i=p?p.pos:data[mode],fixed=mode==='fixed';
+ const size=p?p.list.length:fixed?816+(data.extra?.length||0):data.order.length;
+ const w=p?p.list[i]:fixed?(i<816?deck[i]?.w:data.extra?.[i-816]?.w):data.order[i];
+ const count=Object.values(data.days).reduce((sum,d)=>sum+d.tries,0);
+ return (p?'错词复习':fixed?'固定顺序':'随机顺序')+' · '+(i>=size?'已到末尾':'第 '+(i+1)+' 题 '+w)+'\n今日 '+(data.days[day()]?.tries||0)+' 题，累计 '+count+' 题，自定义词 '+(data.extra?.length||0)+' 个'
+}
+function acceptRecord(old,undo=false){
+ const before=recordData(),data=migrate(old,JSON.parse(JSON.stringify(before)));
+ if(!data.cards||Array.isArray(data.cards)||typeof data.cards!=='object'||Array.isArray(data.days)||typeof data.days!=='object')throw Error();
+ const r=data.reviewSession;
+ if(r&&(!Array.isArray(r.list)||!Number.isInteger(r.pos)||r.pos<0||r.pos>=r.list.length||r.list.length>data.order.length||!r.list.every(w=>data.order.includes(w))))throw Error();
+ const stamp=Number.isFinite(old.exportedAt)?new Date(old.exportedAt).toLocaleString()+' · '+(old.source==='Android'?'安卓':'网页')+'\n':'';
+ const action=undo?'恢复后将撤销本次导入和之后的练习。':old.version===3?'将替换本机记录，保留一次撤销机会。':'旧版记录将合并，请勿重复导入。';
+ if(!confirm('本机\n'+describeRecord(before)+'\n\n'+(undo?'导入前':'待导入')+'\n'+stamp+describeRecord(data)+'\n\n'+action+'继续吗？'))return;
+ const session=data.reviewSession||null;delete data.reviewSession;delete data.exportedAt;delete data.source;
+ try{
+  if(!undo)localStorage.setItem(rollbackKey,JSON.stringify(before));
+  localStorage.setItem(key,JSON.stringify({...data,reviewSession:session}));
+  if(undo)localStorage.removeItem(rollbackKey)
+ }catch{toast('存储空间不足或不可用，未完成导入');return}
+ s=data;rebuild(s.extra);quiz=s.taskActive&&s.task?{task:true,list:s.task.order,pos:s.task.pos}:session;delete s.taskActive;view='learn';resetCard();scrollTo(0,0);toast(undo?'已恢复原记录':'已导入，可以接着背了')
+}
+
+function stats(){return '<h1>学习记录</h1>'+transferPanel()+'<div class="panel">'+goal()+'<div class="split"><span>累计练过 <b>'+words.filter(c=>card(c.w).ok+card(c.w).bad>0).length+'</b> 词</span><span>待练 <b>'+words.filter(c=>due(c.w)).length+'</b> 词</span></div></div><h2>最近 7 天</h2><div class="panel">'+Array.from({length:7},(_,i)=>{let d=s.days[day(i)];return '<div class="item"><b>'+(i?day(i).slice(5):'今天')+'</b><span>完成 '+(d?.tries||0)+' 题</span><small>答错 '+(d?.bad||0)+' 次</small></div>'}).join('')+'</div><small>答对、答错和复习每次计 1 题。只翻看、跳过或改判不额外计数。</small>'}
+function settings(){return '<h1>设置与备份</h1><div class="panel"><label class="item">外观<select id="theme"><option value="light">浅色</option><option value="dark" '+(s.theme==='dark'?'selected':'')+'>深色</option><option value="auto" '+(s.theme==='auto'?'selected':'')+'>跟随系统</option></select></label><div class="item">每日目标<button data-a="target">'+s.settings.goal+' 题　›</button></div><div class="item">自定义词库<button data-a="upload">导入 TXT</button></div><label class="item">按钮震动<input type="checkbox" id="haptic" '+(s.settings.haptic!==false?'checked':'')+'></label><label class="item">自动朗读<input type="checkbox" id="speak" '+(s.settings.speak?'checked':'')+'></label><label class="item">宽松判定（允许单字匹配）<input type="checkbox" id="lenient" '+(s.settings.lenient?'checked':'')+'></label></div>'+transferPanel()+btn('learn','返回学习')}
+
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const easeOut='cubic-bezier(.18,.78,.2,1)';
+function animateNode(el,frames,duration=280,easing=easeOut){
+ if(!el?.animate||reduceMotion.matches)return;
+ return el.animate(frames,{duration,easing});
+}
+function scene(){
+ const segment=$('.seg .on'),bar=$('.track div'),panel=$('.card');
+ return {page:view,slot:view==='learn'?[quiz?'quiz':s.mode,index(),current()?.w].join(':'):'',
+ pos:index(),phase:result?'result':reveal?'open':s.style,pass:result?.ok,
+ styleLeft:$('.styles .on')?.offsetLeft,left:segment?.offsetLeft,selected:segment?.dataset.a,width:bar?.style.width,
+ starred:panel?.querySelector('[data-a=pin]')?.getAttribute('aria-pressed'),
+ height:panel?.offsetHeight};
+}
+let previous;
+function transitionUI(){
+ const now=scene(),old=previous;previous=now;
+ if(reduceMotion.matches)return;
+ const panel=$('.card'),active=$('.seg .on'),enter=[{opacity:0,transform:'translateY(12px) scale(.99)'},{opacity:1,transform:'none'}];
+ if(!old||old.page!==now.page){
+   animateNode($('#app'),enter,270);
+   animateNode($('#nav .on svg'),[{transform:'scale(.82)'},{transform:'scale(1.1)',offset:.55},{transform:'scale(1)'}],300);
+   return;
+ }
+ const styleBtn=$('.styles .on');
+ if(styleBtn&&old.styleLeft!=null&&old.styleLeft!==now.styleLeft){
+  styleBtn.style.setProperty('--start',(old.styleLeft-now.styleLeft)+'px');styleBtn.classList.add('glide')
+ }
+ if(active&&old.selected!==now.selected&&old.left!=null){
+   active.style.setProperty('--start',(old.left-now.left)+'px');active.classList.add('glide');
+   if(view==='book')animateNode($('#list'),enter,230);
+ }
+ if(old.width!==now.width&&old.width&&now.width)animateNode($('.track div'),[{width:old.width},{width:now.width}],420);
+ if(view!=='learn')return;
+ if(!panel){if(old.slot!==now.slot)animateNode($('.panel'),enter);return}
+ if(old.height&&old.height!==now.height){
+   for(const el of document.querySelectorAll('.card ~ .tools,.card ~ footer'))animateNode(el,[{transform:'translateY('+(old.height-now.height)+'px)'},{transform:'none'}],280);
+ }
+ if(old.slot!==now.slot){
+   const dir=old.selected!==now.selected?Math.sign(now.left-old.left)||1:now.pos<old.pos?-1:1;
+   animateNode(panel,[{opacity:.38,transform:'translateX('+dir*16+'px) scale(.985)'},{opacity:1,transform:'none'}],260);
+   animateNode($('.word'),[{opacity:0,transform:'translateX('+dir*15+'px)'},{opacity:1,transform:'none'}],310);
+ }else if(old.phase!==now.phase){
+   if(now.phase==='open'){
+     animateNode(panel,[{transform:'perspective(1000px) rotateX(0)'},{transform:'perspective(1000px) rotateX(-5deg) scale(.985)',offset:.32},{transform:'perspective(1000px) rotateX(0)'}],340);
+   }
+   for(const el of panel.querySelectorAll('.meaning,.actions,.ok,.bad'))animateNode(el,enter,260);
+   if(now.phase==='result'&&!now.pass)animateNode($('.bad'),[{transform:'translateX(-4px)'},{transform:'translateX(3px)'},{transform:'translateX(-1px)'},{transform:'none'}],240,'ease-in-out');
+ }else if(old.starred!==now.starred){
+   bounce(panel.querySelector('[data-a=pin] svg'));
+ }else if(old.pass!==now.pass)animateNode(panel.querySelector('.ok'),enter);
+}
+function bounce(el){animateNode(el,[{transform:'scale(.68) rotate(-14deg)'},{transform:'scale(1.24) rotate(5deg)',offset:.48},{transform:'none'}],340)}
+
+function render(focus=false){stopList();theme();tabs();$('#app').innerHTML=view==='learn'?learn():view==='settings'?settings():view==='stats'?stats():listView();if($("#list"))rows();transitionUI();if(focus&&matchMedia('(pointer:fine)').matches)$('#answer')?.focus({preventScroll:true})}
+function sound(){if(!current())return;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(current().w);u.lang='en-US';u.rate=.9;u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))toast('未能发音，请检查设备英语语音包')};speechSynthesis.speak(u)}catch{toast('此浏览器不支持朗读')}}
+function clearCard(){result=null;reveal=false;draft=''}
+function resetCard(){clearCard();save();render(true);if(s.settings.speak)sound()}
+function move(n){if(n<0||n>total())return;if(quiz){quiz.pos=n;if(quiz.task)s.task.pos=n}else s[s.mode]=n;resetCard()}
+function answer(ok,text=''){let c=current();if(!c||result)return;let a=s.cards[c.w]??=card(c.w),d=today();result={ok,text,previous:a.streak,date:day()};d.tries++;if(quiz?.task){const t=s.task;t.pos=index()+1;t.date=day();if(!t.done.includes(c.n))t.done.push(c.n)}if(ok){a.ok++;a.streak++;if(!d.ok.includes(c.w))d.ok.push(c.w)}else{d.bad++;a.bad++;a.streak=0}save();render()}
+function go(a,n){
+ if(taskAction(a,n))return;
+ if(a==='mix'){mixRemaining();return}
+ if(a==='type'||a==='flip'){
+  if(s.style===a)return;
+  if($('#answer'))draft=$('#answer').value;
+  s.style=a;if(!result)reveal=false;
+  save();render();
+  if(a==='type')$('#answer')?.focus({preventScroll:true});
+  return
+ }
+ if(a==='target'){openTarget();return}
+ if(a==='upload'){inspectText();importer.showModal();return}
+ if(['learn','settings','stats','bank','book'].includes(a)){view=a;filter='all';query='';if(a==='learn'&&quiz){quiz=null;clearCard();save()}render();scrollTo(0,0);return}
+ if(['fixed','random'].includes(a)){if(s.mode===a)return;if(result&&!quiz)s[s.mode]++;s.mode=a;quiz=null;resetCard();return}
+ if(['pin','all','due'].includes(a)&&!n){filter=a;render();return}
+ if(a==='pin'){let w=deck[n-1].w,c=s.cards[w]??=card(w);c.pin=!c.pin;save();toast(c.pin?'已加入手动标记':due(w)?'已取消标记，仍需复习':'已取消标记');if($('#list'))updateMarker(n);else render();return}
+ if(a==='practice'){if(result&&!quiz)s[s.mode]++;quiz={list:filtered().map(c=>c.w),pos:0};view='learn';scrollTo(0,0);resetCard();return}
+ if(a==='goto'){if(result&&!quiz)s[s.mode]++;quiz=null;view='learn';s.mode='fixed';scrollTo(0,0);move(n-1);return}
+ if(a==='jump'){$('#num').max=deck.length;$('#num').parentElement.firstChild.textContent='题号（1–'+deck.length+'）';$('#num').value=index()+1;$('#page').required=false;$('#page').value=index()>=816?'':Math.floor(index()/68)+1;$('#dialog').showModal();return}
+ if(a==='close'){$('#dialog').close();return}
+ if(a==='restart'){if(quiz){quiz=null;resetCard()}else{if(s.mode==='random')s.order=shuffled();move(0)}return}
+ if(a==='show'){reveal=true;render();return}
+ if(a==='sound')sound();
+ if(a==='prev')move(index()-1);
+ if(a==='next')move(index()+1);
+ if(a==='miss'||a==='know'){answer(a==='know');if(reveal){move(index()+1);toast(a==='know'?'已记住 ✓':'已加入答错待练')}}
+ if(a==='correct'&&result&&!result.ok){let w=current().w,c=card(w),d=s.days[result.date];c.bad--;d.bad--;c.ok++;c.streak=result.previous+1;if(!d.ok.includes(w))d.ok.push(w);result.ok=true;save();render()}
+ if(a==='export'){exportRecord();return}
+ if(a==='rollback'){try{acceptRecord(JSON.parse(localStorage.getItem(rollbackKey)),true)}catch{toast('没有可恢复的记录')}return}
+ if(a==='import')$('#file').click()
+}
+function tapFeedback(force=false){
+ if(!force&&s.settings.haptic===false)return;
+ try{if(window.VocabApp?.tap)VocabApp.tap();else navigator.vibrate?.(10)}catch{}
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button,input[type=checkbox],select');
+ if(!el||el.disabled||el.closest('#wheel'))return;
+ if(el.id==='haptic'){if(el.checked)tapFeedback(true);return}
+ tapFeedback()
+},true);
+document.onclick=e=>{let b=e.target.closest('[data-a]');if(b)go(b.dataset.a,Number(b.dataset.n))};
+document.oninput=e=>{let t=e.target;if(t.id==='answer')draft=t.value;if(t.id==='search'){query=t.value;stopList();searchFrame=requestAnimationFrame(()=>rows())}if(t.id==='page'&&t.value&&t.validity.valid)$('#num').value=(t.value-1)*68+1;if(t.id==='num'&&t.validity.valid)$('#page').value=t.value>816?'':Math.ceil(t.value/68)};
+document.onsubmit=e=>{e.preventDefault();if(e.target.id==='locator'){$('#dialog').close();move(Number($('#num').value)-1);return}let text=$('#answer').value.trim();if(!text){toast('先输入释义，或点“不认识”');return}answer(judgeAnswer(text,current(),s.settings),text)};
+document.onchange=async e=>{let t=e.target;
+ if(t.dataset.choice){const n=Number(t.dataset.choice);if(t.checked)chosen.add(n);else chosen.delete(n);updatePick();if(onlyChosen)rows(Math.max(16,document.querySelectorAll('#wordRows .item').length));return}
+
+ if(t.id==='theme'){s.theme=t.value;theme();save()}if(t.id==='goal'){s.settings.goal=Math.max(1,Math.min(500,Math.round(Number(t.value)||30)));t.value=s.settings.goal;save()}
+ if(['speak','lenient','haptic'].includes(t.id)){s.settings[t.id]=t.checked;save()}
+ if(t.id==='file'&&t.files.length){try{const f=t.files[0];if(f.size>12000000)throw Error();acceptRecord(JSON.parse(await f.text()))}catch{toast('文件无效，请选择导出的 JSON 记录')}t.value=''}};
+document.onkeydown=e=>{if(e.isComposing||e.repeat||e.key!=='Enter'||view!=='learn'||document.querySelector('dialog[open]')||!current()||e.target.closest('button,select'))return;if(result){e.preventDefault();go('next')}else if(e.ctrlKey){e.preventDefault();go('miss')}else if(s.style==='flip'&&!reveal){e.preventDefault();go('show')}};
+const wheel=$('#wheel'),target=$('#target'),importer=$('#importer');
+let selected=0;
+function targetValue(){return Math.max(1,Math.min(500,Math.round(wheel.scrollTop/44)+1))}
+function paintGoal(v,tick){
+ if(v===selected)return;
+ wheel.children[selected-1]?.classList.remove('chosen');
+ selected=v;wheel.children[v-1].classList.add('chosen');wheel.setAttribute('aria-valuenow',v);
+ if(tick&&target.open){if(window.VocabApp?.tick)VocabApp.tick();else navigator.vibrate?.(7)}
+}
+let drag=null,frameId=0,lastBuzz=-100,mouseTimer=0;
+function stopWheel(){cancelAnimationFrame(frameId);frameId=0;clearTimeout(mouseTimer)}
+function putWheel(y,feedback=true){
+ wheel.scrollTop=Math.max(0,Math.min(499*44,y));
+ const n=targetValue(),now=performance.now(),buzz=feedback&&n!==selected&&now-lastBuzz>38;
+ paintGoal(n,buzz);if(buzz)lastBuzz=now
+}
+function glide(y,duration){
+ stopWheel();const from=wheel.scrollTop,end=Math.round(Math.min(499,Math.max(0,y/44)))*44,start=performance.now();
+ if(reduceMotion.matches||from===end){putWheel(end);return}
+ function step(now){
+  const t=Math.max(0,Math.min(1,(now-start)/duration));
+  putWheel(from+(end-from)*(1-(1-t)**3));
+  if(t<1)frameId=requestAnimationFrame(step);else frameId=0
+ }
+ frameId=requestAnimationFrame(step)
+}
+function scrollGoal(v){glide((v-1)*44,150)}
+wheel.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ const moving=!!frameId;stopWheel();wheel.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,first:e.clientY,y:e.clientY,t:e.timeStamp,v:0,moving,moved:false}
+};
+wheel.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ const dy=drag.y-e.clientY,dt=Math.max(1,e.timeStamp-drag.t);
+ if(!drag.moved&&Math.abs(e.clientY-drag.first)<4)return;
+ const v=dy/dt;
+ drag.v=dt>90||v*drag.v<0?v:drag.v*.38+v*.62;
+ drag.moved=true;drag.y=e.clientY;drag.t=e.timeStamp;
+ putWheel(wheel.scrollTop+dy*(1+Math.min(2.3,Math.abs(drag.v)*1.1)))
+};
+wheel.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const d=drag;drag=null;
+ if(!d.moved&&!d.moving){const r=wheel.getBoundingClientRect();scrollGoal(targetValue()+Math.round((e.clientY-r.top-r.height/2)/44));return}
+ const v=e.timeStamp-d.t>80?0:Math.min(5,Math.max(-5,d.v));
+ const speed=Math.abs(v);
+ glide(wheel.scrollTop+(speed<.28?0:v*Math.min(1750,speed*490)),Math.min(880,140+speed*200))
+};
+wheel.onpointercancel=()=>{drag=null;scrollGoal(targetValue())};
+wheel.onwheel=e=>{
+ e.preventDefault();stopWheel();
+ const dy=e.deltaY*(e.deltaMode===1?44:e.deltaMode===2?220:1);
+ putWheel(wheel.scrollTop+Math.max(-1320,Math.min(1320,dy*2.6)));
+ mouseTimer=setTimeout(()=>scrollGoal(targetValue()),85)
+};
+wheel.onkeydown=e=>{const step={ArrowUp:-1,ArrowDown:1,PageUp:-10,PageDown:10}[e.key];if(step){e.preventDefault();stopWheel();putWheel((selected-1+step)*44)}};
+target.onclose=()=>{drag=null;stopWheel()};
+
+function openTarget(){
+ if(!wheel.children.length){
+  wheel.innerHTML=Array.from({length:500},(_,i)=>'<div>'+ (i+1)+'</div>').join('');
+  $('#presets').innerHTML=[10,30,50,100].map(v=>'<button>'+v+'</button>').join('');
+ }
+ target.showModal();wheel.scrollTop=(s.settings.goal-1)*44;paintGoal(s.settings.goal,false);wheel.focus({preventScroll:true})
+}
+$('#presets').onclick=e=>{if(e.target.tagName==='BUTTON')scrollGoal(Number(e.target.textContent))};
+$('#dismiss').onclick=()=>{stopWheel();target.close()};
+$('#setTarget').onclick=()=>{stopWheel();s.settings.goal=targetValue();save();target.close();render();toast('每日目标已设为 '+s.settings.goal+' 题')};
+const sample='# 每行填写英文和中文，中间用空格或制表符分开。以 # 开头的行不会导入。\r\n# 示例：starlight\t星光\r\n# 示例：look forward to\t期待/盼望\r\n英文\t中文\r\n';
+$('#getTemplate').onclick=()=>{
+ if(window.VocabApp?.template){VocabApp.template(sample);return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+sample],{type:'text/plain;charset=utf-8'}));a.download='单词导入模板.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+};
+$('#exitImport').onclick=()=>importer.close();
+$('#chooseTxt').onclick=()=>$('#txt').click();
+const paste=$('#paste');
+function inspectText(){
+ const seen=new Set(words.map(c=>c.w.toLowerCase())),valid=[],issues=[];
+ let dup=0,bad=0;
+ paste.value.split(/\r\n?|\n/).forEach((line,i)=>{
+  const t=line.trim();if(!t||t.startsWith('#')||/^英文[\s,，]+中文$/.test(t))return;
+  let pair=t.match(/^(.+?)\s*(?:\t+|[,，:：|=]|\s+[-–—]\s+)\s*(.+)$/);
+  if(!pair||/[\u3400-\u9fff]/.test(pair[1]))pair=t.match(/^(.+?)\s+(?=[\u3400-\u9fff（(])(.+)$/);
+  const w=pair?.[1].trim().replace(/\s+/g,' '),m=pair?.[2].trim().replace(/／/g,'/');
+  let why='';
+  if(!validPair(w,m)) {bad++;why='格式有误'}
+  else if(seen.has(w.toLowerCase())){dup++;why='重复'}
+  if(why)issues.push('第 '+(i+1)+' 行 · '+why+'　'+t.slice(0,70));
+  else{seen.add(w.toLowerCase());valid.push({w,m})}
+ });
+ const over=valid.length+words.length-baseCount>5000;
+ $('#report').textContent=over?'自定义词最多 5000 个':'可添加 '+valid.length+' · 重复 '+dup+' · 格式错误 '+bad;
+ $('#preview').innerHTML=issues.slice(0,80).map(x=>'<p class="bad">'+esc(x)+'</p>').join('')+valid.slice(0,12).map(c=>'<p>'+esc(c.w)+'　'+esc(c.m)+'</p>').join('')+((issues.length>80||valid.length>12)?'<p>仅预览部分行，确认后导入全部有效词。</p>':'');
+ $('#commit').disabled=over||!valid.length;
+ $('#commit').textContent='添加 '+valid.length+' 个有效词';
+ return valid
+}
+paste.oninput=inspectText;
+$('#txt').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  if(!/\.txt$/i.test(file.name)||file.size>1048576)throw Error();
+  const data=new Uint8Array(await file.arrayBuffer());let t;
+  try{t=new TextDecoder(data[0]===255&&data[1]===254?'utf-16le':'utf-8',{fatal:true}).decode(data)}
+  catch{t=new TextDecoder('gb18030',{fatal:true}).decode(data)}
+  if(t.includes('\x00'))throw Error();
+  paste.value=t;inspectText()
+ }catch{paste.value='';inspectText();$('#report').textContent='请选择 1 MB 以内的 UTF-8 或 GBK 编码 TXT 文件。'}
+};
+$('#commit').onclick=()=>{
+ const batch=inspectText();if($('#commit').disabled)return;
+ const copy=JSON.parse(snapshot());copy.extra=(copy.extra||[]).concat(batch);copy.order.push(...batch.map(c=>c.w));
+ let first=deck.length;
+ try{localStorage.setItem(key,JSON.stringify(copy))}catch{$('#report').textContent='存储空间不足，未添加。请先导出备份。';return}
+ s=copy;rebuild(s.extra);quiz=null;clearCard();importer.close();paste.value='';view='bank';query='';filter='all';render();scrollTo(0,0);
+ $('#list').insertAdjacentHTML('afterbegin','<div class="split panel"><b>已添加 '+batch.length+' 个词</b>'+btn('goto','从新词开始','primary','data-n="'+(first+1)+'"')+'</div>')
+};
+
+render(true)
+</script></html>

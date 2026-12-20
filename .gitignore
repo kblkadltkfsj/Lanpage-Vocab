@@ -1,0 +1,46 @@
+# Local credentials and signing material
+.env
+.env.*
+*.p12
+*.pfx
+*.pem
+*.key
+*.dpapi
+*.keystore
+*.jks
+signing/
+key.properties
+local.properties
+google-services.json
+
+# Personal data and working copies
+*.json
+*.pdf
+*.txt
+!examples/*.txt
+*.log
+*.bak
+*.tmp
+*.zip
+*.lnk
+*.db
+*.sqlite*
+*.csv
+backup*/
+profiles/
+__pycache__/
+
+# Android, editors and operating systems
+*.apk
+*.aab
+*.idsig
+*.class
+*.dex
+.gradle/
+build/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
